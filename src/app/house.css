@@ -48,7 +48,7 @@
 .house-lead-book figcaption a { color: #f6efe1; font-weight: 700; }
 .house-lead-book figcaption a:hover { color: #e2b866; }
 .house-flag {
-  display: inline-block;
+  display: block;
   margin-bottom: .35rem;
   font-size: .78rem;
   font-weight: 700;
