@@ -83,7 +83,7 @@ export function TierGauge({ value, max, label, tier = 'bronze' }: { value: numbe
     <Gauge value={Math.min(value, safeMax)} min={0} max={safeMax} startAngle={135} endAngle={405} radius={46} transition={motion} style={{ width: 176, height: 176 }}>
       <GaugeTrack width={14} color="color-mix(in srgb, var(--hero-gold) 28%, var(--border))" opacity={1} />
       <GaugeArc width={14} color="var(--accent)" />
-      <GaugeText fontSize={28} weight="bold" color="var(--text-primary)" className="tier-gauge-value">{pct}%</GaugeText>
+      <GaugeText fontSize={28} weight="bold" color="var(--text-primary)" className="tier-gauge-value tabular-nums">{pct}%</GaugeText>
     </Gauge>
     <ol className="tier-steps" aria-label="مستويات النادي">
       {TIERS.map(item => <li key={item.id} className={item.id === tier ? 'is-on' : undefined} aria-current={item.id === tier ? 'step' : undefined}>{item.name}</li>)}

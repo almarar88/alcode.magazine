@@ -33,7 +33,7 @@
 .affect-press .button, .wish-affect .button { min-height: 44px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent) !important; color: var(--accent-foreground) !important; font-family: inherit; font-weight: 700; padding: .65rem 1.15rem; }
 .wish-affect .button { background: transparent !important; color: var(--text-primary) !important; border-color: var(--border-strong); }
 .tier-gauge { margin: .8rem 0 0; display: grid; justify-items: center; gap: .45rem; color: var(--text-primary); }
-.tier-gauge-value { font-family: var(--font-display); }
+.tier-gauge-value { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 .tier-steps { display: flex; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .tier-steps li { border: 1px solid var(--border); border-radius: 999px; padding: .15rem .7rem; color: var(--text-secondary); font-weight: 700; }
 .tier-steps li.is-on { border-color: var(--hero-gold); background: var(--accent-subtle); color: var(--text-primary); }

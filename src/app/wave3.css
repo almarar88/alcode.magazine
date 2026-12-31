@@ -25,21 +25,12 @@
     inset-inline-end: .7rem;
     bottom: calc(4.85rem + env(safe-area-inset-bottom));
   }
-  .assist-launch-mark { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1; }
+  .assist-launch-mark { display: grid; place-items: center; }
+  .assist-launch-mark svg { width: 22px; height: 22px; }
   .assist-launch-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .assist-dock { inset-inline-start: auto; inset-inline-end: .7rem; bottom: calc(8.4rem + env(safe-area-inset-bottom)); }
   body:has(.buy-bar.on) .assist-launch { bottom: calc(9.6rem + env(safe-area-inset-bottom)); }
   body:has(.buy-bar.on) .assist-dock { bottom: calc(13.1rem + env(safe-area-inset-bottom)); }
-  main, footer { padding-inline-end: 4.6rem; }
-  .carousel { margin-inline: 0; overflow-x: auto; }
-  .house-hero, .page-head, .ink-hero, .house-close, .book-layout {
-    margin-inline-end: -4.6rem;
-    width: calc(100% + 4.6rem);
-    max-width: none;
-  }
-  .house-hero-in, .page-head, .ink-hero, .house-close, .book-layout, .crumbs {
-    padding-inline-end: 4.8rem;
-  }
 }
 .assist-panel, .ai-block, .review-block, .news-block, .pick-block {
   border: 1px solid var(--border);

@@ -28,10 +28,6 @@
 .quick-facts dt { font-size: .78rem; font-weight: 700; color: var(--text-muted); }
 .quick-facts dd { margin: .1rem 0 0; font-weight: 700; color: var(--text-primary); }
 .house-col-stack { grid-template-columns: 84px 1fr; }
-@media (max-width: 767px) {
-  .house-col-stack { grid-template-columns: 1fr; justify-items: center; text-align: center; overflow: hidden; }
-  .house-col-stack h3, .house-col-stack p { max-width: 100%; }
-}
 .inside-strip {
   display: flex;
   gap: .8rem;

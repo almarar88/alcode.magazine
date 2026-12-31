@@ -5,6 +5,7 @@ import { useCart } from './store';
 import { api, apiStream, listenArabic, speechSupported } from './api';
 import notes from '../generated/ai-notes.json';
 import { ClubAdmin } from './loyalty';
+import { MessageCircle } from 'lucide-react';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 type Hit = { handle: string; title: string; price: number; cover: string; variantId: number };
@@ -73,7 +74,7 @@ export function Assistant({ handle, inline = false }: { handle?: string; inline?
   if (inline) return panel;
   return <>
     <button type="button" className="assist-launch" data-testid="assist-launch" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label="مساعد الكود">
-      <span className="assist-launch-mark" aria-hidden="true">؟</span>
+      <span className="assist-launch-mark" aria-hidden="true"><MessageCircle size={22} strokeWidth={2.2} /></span>
       <span className="assist-launch-label">مساعد الكود</span>
     </button>
     {open && <div className="assist-dock">{panel}</div>}
