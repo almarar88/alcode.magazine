@@ -86,7 +86,7 @@ export function BookCard({ b, eager = false, list = false, onQuick, quickOpen = 
       </div>}
     </div>
     <div className={`flex flex-1 flex-col ${list ? 'gap-1' : 'gap-1.5 px-1 pt-3'}`}>
-      <h3 className={`text-[1.02rem] leading-snug ${list ? '' : 'clamp-2 min-h-[2.75em]'}`}><Link to={`book/${b.handle}/`} className="hover:text-[var(--accent)]">{b.title}</Link></h3>
+      <h3 className="text-[1.05rem] leading-[1.7]"><Link to={`book/${b.handle}/`} className="hover:text-[var(--accent)]">{b.title}</Link></h3>
       <p className="clamp-1 text-sm text-[var(--text-muted)]">{b.author}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
         <span className="text-lg font-bold text-[var(--text-primary)]"><Price value={b.price} /></span>

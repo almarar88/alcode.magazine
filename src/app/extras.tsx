@@ -40,7 +40,7 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
         <ul id="hres" role="listbox" aria-label="نتائج البحث" className="grid gap-1">{res.map((b, i) => <li key={b.handle} id={`hr-${i}`} role="option" aria-selected={i === k}>
           <Link to={`book/${b.handle}/`} onClick={() => { setOpen(false); setQ(''); }} onMouseEnter={() => setK(i)} className={`flex items-center gap-3 rounded-xl p-2 ${i === k ? 'bg-[var(--accent-subtle)]' : ''}`}>
             <span className="cover-plate cover-mini"><span className="cover-mat"><img src={thumb(b)} alt="" width={40} height={52} className="book-img" loading="lazy" /></span></span>
-            <span className="flex-1"><span className="clamp-1 font-semibold">{b.title}</span><span className="text-sm text-[var(--text-muted)]">{b.author} · {fmtPrice(b.price)}{!b.available && ' · نفد'}</span></span>
+            <span className="flex-1"><span className="clamp-2 font-semibold leading-6">{b.title}</span><span className="text-sm text-[var(--text-muted)]">{b.author} · {fmtPrice(b.price)}{!b.available && ' · نفد'}</span></span>
           </Link></li>)}</ul></div>
         <p className="mt-2 text-sm text-[var(--text-muted)]" aria-live="polite">{res.length || colHits.length || authorHits.length ? <Link to={`books/?q=${encodeURIComponent(q)}`} onClick={() => setOpen(false)} className="font-semibold text-[var(--accent)] hover:underline">عرض كل النتائج في صفحة الكتب</Link> : 'لا توجد نتائج مطابقة.'}</p>
       </div>}

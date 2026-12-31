@@ -26,10 +26,10 @@
 .house-mark { width: 1.7rem; height: 1.45rem; color: #e2b866; }
 .house-title {
   margin-top: .7rem;
-  font-family: var(--font-ruqaa);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.3rem, 1.2rem + 5vw, 5.2rem);
-  line-height: 1.45;
+  font-size: clamp(2.15rem, 1.15rem + 4.2vw, 4.4rem);
+  line-height: 1.55;
   color: #f6efe1;
 }
 .house-title span { color: #e2b866; }
