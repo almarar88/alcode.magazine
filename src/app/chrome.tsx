@@ -99,7 +99,7 @@ export function Footer() {
         </div>
         <div><h2 className="text-base text-[#f6efe1]">التصنيفات</h2><ul className="mt-3 space-y-1.5"><L to="books/">كل الكتب</L>{collections.map(c => <L key={c.handle} to={`collection/${c.handle}/`}>{c.title}</L>)}</ul></div>
         <div><h2 className="text-base text-[#f6efe1]">المتجر</h2><ul className="mt-3 space-y-1.5">
-          <L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
+          <L to="ask/">مساعد الكود</L><L to="pick/">اختر لي كتابًا</L><L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
           <li><a href={SHOP} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#e0d4bb] hover:text-[#e2b866]"><span className="ulink">متجر الكود الرسمي</span><ExternalLink size={14} aria-hidden="true" /></a></li>
         </ul></div>
       </div>

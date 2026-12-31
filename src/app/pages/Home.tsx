@@ -8,6 +8,7 @@ import { OtherThemes, Sadu } from '../extras6';
 import { FollowCTA } from '../extras7';
 import { HouseHero, NewestShelf, CollectionIndex, ArchiveGrid, HouseClose } from '../house';
 import { PickedForYou } from '../wave2';
+import { Newsletter } from '../assistant';
 
 export default function Home() {
   const fe = featured.map(byHandle).filter(Boolean) as Book[];
@@ -29,6 +30,8 @@ export default function Home() {
     </section>}
     <PickedForYou />
     <div className="home-block mx-auto max-w-[1320px] px-4 sm:px-6"><RecentRow /></div>
+    <section className="home-block mx-auto max-w-[1320px] px-4 sm:px-6"><Link to="pick/" className="ink-btn">اختر لي كتابًا</Link> <Link to="ask/" className="ghost-btn">اسأل مساعد الكود</Link></section>
+    <Newsletter />
     <HouseClose />
     <FollowCTA />
   </main>;

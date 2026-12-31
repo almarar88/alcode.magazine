@@ -4,7 +4,8 @@ import { books, collections, collectionTitle, authors, storeYears, editions, typ
 import { Grid, PageHead, ViewToggle, useView } from '../ui';
 import { Link } from '../router';
 import { navigate } from '../router';
-import { smartSearch } from '../search';
+import { rankSearch } from '../search';
+import { api, listenArabic, speechSupported } from '../api';
 const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 // price bands derived from the real catalog prices
 const PR = books.map(b => b.price).sort((a, b) => a - b); const lo = PR[Math.floor(PR.length / 3)], hi = PR[Math.floor(PR.length * 2 / 3)];
@@ -15,6 +16,9 @@ export default function Catalog({ collection }: { collection?: string }) {
   const [q, setQ] = useState(''); const [cs, setCs] = useState<string[]>([]); const c = collection || ''; const [sort, setSort] = useState('featured'); const [stock, setStock] = useState(false); const [view, setView] = useView(); const [price, setPrice] = useState('');
   const [author, setAuthor] = useState(''); const [year, setYear] = useState(''); const [edition, setEdition] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false); const launchRef = useRef<HTMLButtonElement>(null);
+  const [sem, setSem] = useState<string[]>([]); const [voice, setVoice] = useState(false);
+  useEffect(() => { setVoice(speechSupported()); }, []);
+  useEffect(() => { const query = q.trim(); if (query.length < 3) { setSem([]); return; } let stop = false; const t = setTimeout(() => { api('/search', { q: query }).then(d => { if (!stop) setSem((d.results || []).map((x: any) => x.handle)); }).catch(() => { if (!stop) setSem([]); }); }, 350); return () => { stop = true; clearTimeout(t); }; }, [q]);
   const closeFilters = () => { setFiltersOpen(false); requestAnimationFrame(() => launchRef.current?.focus()); };
   useEffect(() => { const p = new URLSearchParams(location.search); setQ(p.get('q') || ''); if (!collection) setCs((p.get('c') || '').split(',').filter(x => collections.some(y => y.handle === x))); setSort(p.get('sort') || 'featured'); setStock(p.get('stock') === '1'); setPrice(p.get('price') || ''); setAuthor(p.get('author') || ''); setYear(p.get('year') || ''); setEdition(p.get('edition') || ''); }, [collection]);
   useEffect(() => { const p = new URLSearchParams(); if (q) p.set('q', q); if (cs.length && !collection) p.set('c', cs.join(',')); if (sort !== 'featured') p.set('sort', sort); if (stock) p.set('stock', '1'); if (price) p.set('price', price); if (author) p.set('author', author); if (year) p.set('year', year); if (edition) p.set('edition', edition); const s = p.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); }, [q, cs, sort, stock, price, author, year, edition]);
@@ -39,7 +43,7 @@ export default function Catalog({ collection }: { collection?: string }) {
   const items = useMemo(() => {
     const n = norm(q.trim());
     let r: Book[] = books.filter(b => (c ? b.collections.includes(c) : !cs.length || cs.some(x => b.collections.includes(x))) && (!stock || b.available) && inPrice(b.price, price) && (!author || b.author === author) && (!year || b.published.startsWith(year)) && (!edition || b.tags.includes(edition)));
-    if (n) r = smartSearch(q, r);
+    if (n) r = rankSearch(q, r, sem);
     const s = [...r];
     if (n && sort === 'featured') return s;
     if (sort === 'new') s.sort((a, b) => b.published.localeCompare(a.published));
@@ -48,7 +52,7 @@ export default function Catalog({ collection }: { collection?: string }) {
     if (sort === 'price-desc') s.sort((a, b) => b.price - a.price);
     if (sort === 'title') s.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
     return s;
-  }, [q, c, cs, sort, stock, price, author, year, edition]);
+  }, [q, c, cs, sort, stock, price, author, year, edition, sem]);
   const col = collections.find(x => x.handle === (collection || c));
   const nFilters = (q ? 1 : 0) + (collection ? 0 : cs.length) + (sort !== 'featured' ? 1 : 0) + (stock ? 1 : 0) + (price ? 1 : 0) + (author ? 1 : 0) + (year ? 1 : 0) + (edition ? 1 : 0);
   const sortLabel = SORTS.find(x => x.v === sort)?.l;
@@ -63,7 +67,7 @@ export default function Catalog({ collection }: { collection?: string }) {
           <button type="button" className="filter-mobile-only tool-btn" onClick={closeFilters} aria-label="إغلاق التصفية"><X size={18} aria-hidden="true" /></button>
         </div>
         <form role="search" onSubmit={e => e.preventDefault()} className="filter-form grid gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-[2fr_1.2fr_1fr_auto] xl:items-end">
-          <div><label htmlFor="q" className="field-label">ابحث بالعنوان أو المؤلف أو الموضوع</label><input id="q" type="search" value={q} onChange={e => setQ(e.target.value)} className="field-input" placeholder="مثال: الظفرة، الكويت، رحلة" /></div>
+          <div><label htmlFor="q" className="field-label">ابحث بالعنوان أو المؤلف أو الموضوع</label><div className="flex gap-2"><input id="q" type="search" value={q} onChange={e => setQ(e.target.value)} className="field-input" placeholder="مثال: الظفرة، الكويت، رحلة" />{voice && <button type="button" className="ghost-btn voice-btn" aria-label="بحث صوتي" onClick={() => listenArabic(t => t && setQ(t), () => {})}>صوت</button>}</div></div>
           <div><label htmlFor="c" className="field-label">التصنيف</label><select id="c" value={collection || (cs.length === 1 ? cs[0] : '')} onChange={e => collection ? navigate(e.target.value ? `collection/${e.target.value}/` : 'books/') : setCs(e.target.value ? [e.target.value] : [])} className="field-input">
             <option value="">كل التصنيفات</option>{collections.map(x => <option key={x.handle} value={x.handle}>{x.title} ({x.count})</option>)}</select></div>
           <div><label htmlFor="s" className="field-label">الترتيب</label><select id="s" value={sort} onChange={e => setSort(e.target.value)} className="field-input">{SORTS.map(x => <option key={x.v} value={x.v}>{x.l}</option>)}</select></div>

@@ -5,6 +5,7 @@
 @import "./registry/foundation.css" layer(base);
 @import "./app/house.css";
 @import "./app/wave2.css";
+@import "./app/wave3.css";
 @source "./app";
 @source "./vendor/easyui/ui.tsx";
 @source "./registry/default/{callout,steps,quote,graph-frame}";

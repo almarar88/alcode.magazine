@@ -16,9 +16,10 @@ import { ThemePage, ThemesIndex, themes } from './extras6';
 import { About, Contact, Privacy, Terms, Help, Shipping, Returns } from './pages/Static';
 import { AuthorsIndex, AuthorCatalog } from './pages/Authors';
 import { CollectionsPage, PageFade } from './wave2';
+import { AskPage, Assistant, Moderate, Picker } from './assistant';
 import { LayoutGroup } from 'motion/react';
 const SITE = 'متجر الكود للكتب';
-const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام' };
+const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء' };
 function route(path: string) {
   const [a, b] = path.split('/');
   switch (a) {
@@ -40,6 +41,9 @@ function route(path: string) {
     case 'returns': return <Returns />;
     case 'privacy': return <Privacy />;
     case 'terms': return <Terms />;
+    case 'ask': return <AskPage />;
+    case 'pick': return <Picker />;
+    case 'moderate': return <Moderate />;
     default: return <NotFound />;
   }
 }
@@ -61,5 +65,6 @@ export default function App() {
     <Footer />
     <BackToTop />
     <BottomNav path={path} />
+    {path !== 'ask' && path !== 'moderate' && <Assistant />}
   </>;
 }

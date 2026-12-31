@@ -11,6 +11,7 @@ import { Cover, AddButton, WishButton, Availability, Grid } from '../ui';
 import { type Book } from '../data';
 import { Specs, TrustStrip, AuthorBlock, InsideBook, SameCollection } from '../extras3';
 import { QuickFacts } from '../wave2';
+import { Assistant, BookNotes, Reviews } from '../assistant';
 import { motion, useReducedMotion } from 'motion/react';
 
 function Zoom({ b, i }: { b: Book; i: number }) {
@@ -54,6 +55,9 @@ export default function BookPage({ handle }: { handle: string }) {
         <div className="no-print"><TrustStrip compact /></div>
         <div className="print-only mt-4 text-sm">{`السعر ${b.price} د.إ. + شحن 25 د.إ. · ${typeof location !== 'undefined' ? location.href : ''}`}</div>
         <div className="desc-ar book-prose mt-8">{b.description.map((p, k) => <p key={k}>{p}</p>)}</div>
+        <BookNotes handle={b.handle} />
+        <Assistant handle={b.handle} inline />
+        <Reviews handle={b.handle} />
         <Specs b={b} />
         <a href={`${SHOP}/products/${encodeURIComponent(b.handle)}`} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] hover:underline">صفحة الكتاب في متجر الكود<ExternalLink size={15} aria-hidden="true" /></a>
       </div>

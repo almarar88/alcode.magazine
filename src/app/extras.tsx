@@ -4,8 +4,9 @@ import { Search, ShoppingCart, X, Lock, Minus, Plus, Trash2, Share2, Link2, Chec
 import { Link, navigate } from './router';
 import { byHandle, fmtPrice, permalink, asset, collections, authors, type Book } from './data';
 import { useCart, useStored, MAXQ } from './store';
-import { smartSearch, normAr } from './search';
+import { rankSearch, normAr } from './search';
 import { cssEase, easeEnter } from './motion';
+import { api, listenArabic, speechSupported } from './api';
 
 export const SHIPPING = 25;
 export const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -16,7 +17,10 @@ const thumb = (b: Book) => { const im = b.images[0]; return im ? asset(im.sm) : 
 export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
   const [q, setQ] = useState(''); const [k, setK] = useState(0); const inp = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) inp.current?.focus(); }, [open]);
-  const res = useMemo(() => q.trim() ? smartSearch(q).slice(0, 6) : [], [q]);
+  const [sem, setSem] = useState<Book[]>([]); const [voice, setVoice] = useState(false);
+  useEffect(() => { setVoice(speechSupported()); }, []);
+  useEffect(() => { const query = q.trim(); if (query.length < 3) { setSem([]); return; } let stop = false; api('/search', { q: query }).then(d => { if (!stop) setSem((d.results || []).map((x: any) => byHandle(x.handle)).filter(Boolean)); }).catch(() => { if (!stop) setSem([]); }); return () => { stop = true; }; }, [q]);
+  const res = useMemo(() => { if (!q.trim()) return []; return rankSearch(q, undefined, sem.map(b => b.handle)).slice(0, 6); }, [q, sem]);
   const nq = normAr(q);
   const colHits = useMemo(() => nq ? collections.filter(c => normAr(c.title).includes(nq)).slice(0, 3) : [], [nq]);
   const authorHits = useMemo(() => nq ? authors.filter(a => normAr(a).includes(nq)).slice(0, 2) : [], [nq]);
@@ -31,6 +35,7 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
           <input ref={inp} id="hq" type="search" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" role="combobox" aria-expanded={res.length > 0} aria-controls="hres" aria-activedescendant={res[k] ? `hr-${k}` : undefined}
             onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setK(x => Math.min(res.length - 1, x + 1)); } if (e.key === 'ArrowUp') { e.preventDefault(); setK(x => Math.max(0, x - 1)); } }}
             placeholder="ابحث بالعنوان أو المؤلف أو التصنيف… مثال: الظفرة، الكويت، ديوان" className="field-input !ps-10" /></div>
+        {voice && <button type="button" className="ghost-btn voice-btn" aria-label="بحث صوتي" onClick={() => listenArabic(t => t && setQ(t), () => {})}>صوت</button>}
         <button type="button" onClick={() => setOpen(false)} className="tool-btn quick-btn" aria-label="إغلاق البحث"><X size={18} aria-hidden="true" /></button>
       </form>
       {q.trim() && <div className="mt-3">
