@@ -1,6 +1,6 @@
 # Design
 
-The store is a press reading room in the house colors, not a generic shop skin.
+The store is a publishing-house catalog in the house colors, not a generic shop skin. Covers lead, interior photographs from the books sit beside them, and every jacket stays complete.
 
 ## Color
 
@@ -12,9 +12,9 @@ Page and section titles use Aref Ruqaa. Interface labels use Noto Kufi Arabic. B
 
 ## Signature
 
-A short gold rule draws under a page title or section title (scale from the start edge). It is already at full length when reduced motion is requested. Every cover sits in the same paper plate: aspect 4/5, a gold hairline, and the full photograph contained so titles are not cropped. Portrait jackets fill the plate; wider photographs keep even paper margins. The plate stays paper in dark mode so a dark jacket still reads.
+A short gold rule draws under a page title or section title (scale from the start edge). It is already at full length when reduced motion is requested. Every cover sits in the same plate: the full photograph contained so titles are not cropped. Wider photographs keep even margins. The plate stays paper in dark mode so a dark jacket still reads.
 
-The home hero keeps the newest book on a light gold stage, separate from the ink slideshow, so the jacket color does not have to match the night background.
+The home hero is an ink field with the house name, a complete newest cover, and three captioned photographs from inside the books. Each photograph links to its book page.
 
 ## Chrome
 

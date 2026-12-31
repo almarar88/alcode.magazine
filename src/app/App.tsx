@@ -13,9 +13,10 @@ import { BackToTop } from './extras2';
 import { BottomNav } from './extras7';
 import { ScrollFilament, useV4Reveal } from './v3';
 import { ThemePage, ThemesIndex, themes } from './extras6';
-import { About, Contact, Privacy, Terms, Help } from './pages/Static';
+import { About, Contact, Privacy, Terms, Help, Shipping, Returns } from './pages/Static';
+import { AuthorsIndex, AuthorCatalog } from './pages/Authors';
 const SITE = 'متجر الكود للكتب';
-const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن المتجر', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام' };
+const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام' };
 function route(path: string) {
   const [a, b] = path.split('/');
   switch (a) {
@@ -25,11 +26,14 @@ function route(path: string) {
     case 't': return !b ? <ThemesIndex /> : themes.some(t => t.slug === b) ? <ThemePage key={b} slug={b} /> : <NotFound />;
     case 'book': return <BookPage handle={b} />;
     case 'author': return <Author />;
+    case 'authors': return b ? <AuthorCatalog name={b} /> : <AuthorsIndex />;
     case 'cart': return <Cart />;
     case 'wishlist': return <Wishlist />;
     case 'about': return <About />;
     case 'contact': return <Contact />;
     case 'help': return <Help />;
+    case 'shipping': return <Shipping />;
+    case 'returns': return <Returns />;
     case 'privacy': return <Privacy />;
     case 'terms': return <Terms />;
     default: return <NotFound />;
@@ -37,7 +41,7 @@ function route(path: string) {
 }
 function titleFor(path: string) {
   const [a, b] = path.split('/');
-  if (a === 'book') return byHandle(b)?.title; if (a === 't') return b ? themes.find(t => t.slug === b)?.title : 'مجموعات مختارة'; if (a === 'collection') return collections.find(c => c.handle === b)?.title; return TITLES[a];
+  if (a === 'book') return byHandle(b)?.title; if (a === 't') return b ? themes.find(t => t.slug === b)?.title : 'مجموعات مختارة'; if (a === 'collection') return collections.find(c => c.handle === b)?.title; if (a === 'authors' && b) return decodeURIComponent(b) === 'ali-alkindi' ? 'علي أحمد الكندي المرر' : decodeURIComponent(b); return TITLES[a];
 }
 export default function App() {
   const path = usePath(); const first = useRef(true);

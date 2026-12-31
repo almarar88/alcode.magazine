@@ -3,6 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Link } from './router';
 import { asset, fmtPrice, variantOf, permalink, collectionTitle, type Book } from './data';
+import { Price } from './price';
 import { useCart, useWishlist, useStored } from './store';
 import { flyToCart, useRecent } from './extras';
 import { byHandle } from './data';
@@ -36,7 +37,7 @@ export function Cover({ b, i = 0, size = 'sm', eager = false, className = '', fl
   return <div ref={tilt} className={`cover-plate tilt ${size === 'lg' ? 'cover-plate-lg' : ''} ${className}`}>
     <div className={`tilt-in cover-mat ${float ? 'float' : ''}`} style={float ? { animationDelay: `${(b.handle.length % 7) * -.6}s` } : undefined}>
       {!loaded && <span className="skel cover-skel" aria-hidden="true" />}
-      <img ref={ir} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} src={asset(src)} alt={im.alt || b.title} width={im.w} height={im.h} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`book-img${plain ? ' fit-fill' : ''}`} />
+      <img ref={ir} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} src={asset(src)} alt={im.alt || b.title} width={im.w} height={im.h} loading={eager ? 'eager' : 'lazy'} decoding="async" className="book-img" />
     </div>
   </div>;
 }
@@ -86,7 +87,7 @@ export function BookCard({ b, eager = false, list = false, onQuick, quickOpen = 
       <h3 className={`text-[1.02rem] leading-snug ${list ? '' : 'clamp-2 min-h-[2.75em]'}`}><Link to={`book/${b.handle}/`} className="hover:text-[var(--accent)]">{b.title}</Link></h3>
       <p className="clamp-1 text-sm text-[var(--text-muted)]">{b.author}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="text-lg font-bold text-[var(--text-primary)]">{fmtPrice(b.price)}</span>
+        <span className="text-lg font-bold text-[var(--text-primary)]"><Price value={b.price} /></span>
         {!b.available && <span className="chip avail-no">نفد</span>}
       </div>
       {list && <p className="clamp-2 hidden text-sm text-[var(--text-secondary)] sm:block">{b.description[0]}</p>}
@@ -108,7 +109,7 @@ function QuickLook({ b, onClose }: { b: Book; onClose: () => void }) {
       <div className="flex items-start justify-between gap-3"><h3 ref={h} tabIndex={-1} className="text-2xl leading-snug outline-none">{b.title}</h3>
         <button type="button" onClick={onClose} className="tool-btn quick-btn shrink-0" aria-label="إغلاق النظرة السريعة"><X size={18} aria-hidden="true" /></button></div>
       <p className="mt-1 text-[var(--text-secondary)]">{b.author}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3"><span className="text-2xl font-bold">{fmtPrice(b.price)}</span><span className="font-semibold text-[var(--text-secondary)]">+ شحن 25 د.إ.</span><Availability b={b} /></div>
+      <div className="mt-3 flex flex-wrap items-center gap-3"><span className="text-2xl font-bold"><Price value={b.price} /></span><span className="font-semibold text-[var(--text-secondary)]">+ شحن 25 د.إ.</span><Availability b={b} /></div>
       <div className="desc-ar mt-3 clamp-5">{b.description.slice(0, 2).map((p, k) => <p key={k}>{p}</p>)}</div>
       {b.collections.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{b.collections.map(c => <Link key={c} to={`collection/${c}/`} className="chip">{collectionTitle(c)}</Link>)}</div>}
       <div className="mt-4 flex flex-wrap gap-2"><AddButton b={b} />{b.available && <a href={permalink([{ id: v.id, qty: 1 }])} className="store-btn" rel="noopener">اشترِ الآن</a>}<WishButton b={b} /><Link to={`book/${b.handle}/`} className="ghost-btn">صفحة الكتاب</Link></div>

@@ -10,7 +10,7 @@ const UPDATED = '21 أكتوبر 2026';
 const A = ({ href, children }: any) => <a href={href} target="_blank" rel="noopener" className="font-semibold text-[var(--accent)] underline underline-offset-4">{children}</a>;
 export function About() {
   return <Wrap t="عن المتجر">
-    <p>هذا الموقع واجهة لتصفّح إصدارات مؤسسة الكود لنشر الكتب وشرائها. يضمّ {books.length} كتابًا في {collections.length} تصنيفات: {collections.map(c => c.title).join('، ')}.</p>
+    <p>مؤسسة الكود لنشر الكتب دار نشر متخصصة في تاريخ الخليج العربي والظفرة وأبوظبي وأدب الرحلات والشعر. هذا الموقع واجهة لتصفّح إصداراتها وشرائها. يضمّ {books.length} كتابًا في {collections.length} تصنيفات: {collections.map(c => c.title).join('، ')}.</p>
     <p>بيانات الكتب (العناوين والمؤلفون والأوصاف والأسعار والتوفّر والصور) مأخوذة من متجر الكود الرسمي <A href={SHOP}>alcode.ae</A>. عند إتمام الشراء تنتقل سلتك إلى ذلك المتجر، وفيه يتم الدفع والشحن.</p>
     <div className="mt-6 flex flex-wrap items-center gap-3"><SocialLinks /><Link to="books/" className="ink-btn">تصفّح الكتب</Link></div>
   </Wrap>;
@@ -60,6 +60,22 @@ export function Privacy() {
     <p>نستخدم <A href="https://www.goatcounter.com">GoatCounter</A> لإحصاء الزيارات إحصاءً عامًا دون ملفات تعريف ارتباط ودون تتبّع شخصي.</p>
     <h2 className="sec text-[var(--text-primary)]">الاستضافة والخطوط</h2>
     <p>يُستضاف الموقع على GitHub Pages، والخطوط والصور محفوظة على خادم الموقع نفسه.</p>
+  </Wrap>;
+}
+export function Shipping() {
+  return <Wrap t="الشحن" d="رسوم الشحن ثابتة لكل طلب.">
+    <p>رسوم الشحن <b>25 د.إ. لكل طلب</b> مهما كان عدد الكتب. لا يوجد شحن مجاني، ولا حدّ أدنى أو أعلى يغيّر هذا الرسم.</p>
+    <p>لا تُضاف ضريبة على السعر. المبلغ الذي تدفعه هو مجموع أسعار الكتب مضافًا إليه 25 د.إ.</p>
+    <p>عند إتمام الشراء تنتقل إلى متجر الكود الرسمي على Shopify، وهناك تُدخل عنوان الشحن وتُكمل الدفع.</p>
+    <p>للاستفسار عن طلبك: واتساب <a href={waMe('مرحباً، أستفسر عن شحن طلب من متجر الكود.')} target="_blank" rel="noopener" dir="ltr" className="font-semibold text-[var(--accent)] underline underline-offset-4">+{WHATSAPP}</a> أو البريد <MailLink />.</p>
+    <p className="mt-4"><Link to="help/" className="ink-btn">الأسئلة الشائعة</Link></p>
+  </Wrap>;
+}
+export function Returns() {
+  return <Wrap t="الاسترجاع" d="شروط البيع والاسترجاع كما هي في المتجر الرسمي.">
+    <p>تسري شروط الخدمة المنشورة في <A href={`${SHOP}/policies/terms-of-service`}>متجر الكود الرسمي</A> على البيع والشحن والاسترجاع. هذا الموقع واجهة للتصفّح، والدفع يتم هناك.</p>
+    <p>لأي استفسار عن طلب قائم راسلنا على <MailLink /> أو واتساب <a href={waMe('مرحباً، أستفسر عن استرجاع أو طلب من متجر الكود.')} target="_blank" rel="noopener" dir="ltr" className="font-semibold text-[var(--accent)] underline underline-offset-4">+{WHATSAPP}</a>.</p>
+    <p className="mt-4 flex flex-wrap gap-3"><Link to="terms/" className="ghost-btn">شروط الاستخدام</Link><Link to="contact/" className="ink-btn">تواصل معنا</Link></p>
   </Wrap>;
 }
 export function Terms() {

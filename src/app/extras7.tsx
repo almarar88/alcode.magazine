@@ -6,7 +6,7 @@ import { asset, type Book } from './data';
 import { Link } from './router';
 import { useCart, useWishlist } from './store';
 import { SOCIAL } from './chrome';
-import { EMAIL } from './config';
+import { EMAIL, waMe } from './config';
 type Inside = { src: string; sm: string; w: number; h: number; caption: string; handle: string };
 const inside = (data as any).inside as Inside[];
 
@@ -58,7 +58,8 @@ export function FollowCTA() {
       <h2 id="follow-h" className="sec text-[#f6efe1]">تابع إصداراتنا الجديدة</h2>
       <p className="mt-3 max-w-xl text-lg leading-8 text-[#efe5cf]">نعلن عن الكتب الجديدة والمجموعات المختارة على حساباتنا، ويسعدنا تواصلك بالبريد لأي استفسار عن الطلبات.</p>
       <div className="mt-6 flex flex-wrap gap-3">{SOCIAL.map(({ href, label, Icon }) => <a key={href} href={href} target="_blank" rel="noopener" className="follow-btn"><Icon />{label}</a>)}
-        <a href={`mailto:${EMAIL}`} className="follow-btn"><Mail size={18} aria-hidden="true" />{EMAIL}</a></div>
+        <a href={`mailto:${EMAIL}`} className="follow-btn"><Mail size={18} aria-hidden="true" />{EMAIL}</a>
+        <a href={waMe('مرحباً، أرغب في معرفة الإصدارات الجديدة من متجر الكود.')} target="_blank" rel="noopener" className="follow-btn">تنبيهات واتساب</a></div>
     </div>
   </section>;
 }

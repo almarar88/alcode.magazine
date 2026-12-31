@@ -1,0 +1,208 @@
+/* House layer: publishing-house catalog. Covers stay complete. Type stays sharp. */
+.house-hero {
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgb(138 90 20 / .18), transparent 55%),
+    linear-gradient(180deg, #1b1712 0%, #14110d 100%);
+  color: #f6efe1;
+  padding: 1.6rem 0 0;
+}
+.house-hero-in {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 1.4rem 1rem 1.6rem;
+  display: grid;
+  gap: 1.6rem;
+  align-items: center;
+}
+.house-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-family: var(--font-display);
+  font-size: .88rem;
+  font-weight: 700;
+  color: #e2b866;
+}
+.house-mark { width: 1.7rem; height: 1.45rem; color: #e2b866; }
+.house-title {
+  margin-top: .7rem;
+  font-family: var(--font-ruqaa);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 1.2rem + 5vw, 5.2rem);
+  line-height: 1.45;
+  color: #f6efe1;
+}
+.house-title span { color: #e2b866; }
+.house-lead {
+  margin-top: .9rem;
+  max-width: 36rem;
+  font-size: 1.08rem;
+  line-height: 1.95;
+  color: #efe5cf;
+}
+.house-cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.3rem; }
+.house-hero .v3-btn-ghost { min-height: 44px; }
+.house-lead-book { margin: 0; display: grid; gap: .8rem; justify-items: center; }
+.house-lead-cover { display: block; width: min(100%, 280px); }
+.house-lead-book figcaption { text-align: center; max-width: 22rem; }
+.house-lead-book figcaption a { color: #f6efe1; font-weight: 700; }
+.house-lead-book figcaption a:hover { color: #e2b866; }
+.house-flag {
+  display: inline-block;
+  margin-bottom: .35rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: #e2b866;
+}
+.house-lead-meta { display: block; margin-top: .25rem; color: #e0d4bb; }
+.house-plates {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .75rem;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 1rem 1.4rem;
+}
+.house-plates a, .house-archive-grid a { display: block; color: inherit; }
+.house-plates img, .house-archive-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #2a241c;
+}
+.house-plate-cap { display: block; margin-top: .45rem; font-weight: 700; color: #f6efe1; }
+.house-plate-src { display: block; color: #e2b866; font-size: .9rem; }
+.house-archive .house-plate-cap { color: var(--text-primary); }
+.house-archive .house-plate-src { color: var(--accent); }
+.house-block { padding-top: clamp(2.2rem, 4vw, 3.4rem); }
+.house-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem .8rem;
+  margin-top: 1.1rem;
+}
+.house-shelf-card { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.house-shelf-card h3 { font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.house-shelf-card p { color: var(--text-muted); font-size: .9rem; }
+.house-shelf-card:hover h3 { color: var(--accent); }
+.house-cols { display: grid; gap: 1rem; margin-top: 1.1rem; }
+.house-col {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  background: var(--card);
+  min-width: 0;
+  transition: transform .28s cubic-bezier(.16,1,.3,1), border-color .2s;
+}
+.house-col:hover { transform: translateY(-3px); border-color: var(--accent); }
+.house-col h3 { font-size: 1.15rem; line-height: 1.55; }
+.house-col p { color: var(--text-secondary); line-height: 1.8; }
+.house-col-n { color: var(--accent); font-weight: 700; font-size: .85rem; }
+.house-archive {
+  margin-top: clamp(2.2rem, 4vw, 3.4rem);
+  padding: 1.6rem 0 2rem;
+  background: var(--surface-raised);
+  border-block: 1px solid var(--border);
+}
+.house-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem .8rem;
+  margin-top: 1.1rem;
+}
+.house-close {
+  margin-top: clamp(2.4rem, 4vw, 3.6rem);
+  padding: 2.4rem 0;
+  background: #1b1712;
+  color: #f6efe1;
+}
+.house-close .sec, .house-close p { color: #f6efe1; }
+.house-close p { margin-top: .8rem; max-width: 38rem; line-height: 1.9; color: #efe5cf; }
+.house-author-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  background: var(--card);
+}
+.house-author-photo { width: 96px; height: 110px; object-fit: cover; object-position: top; }
+.price-flow { font-variant-numeric: tabular-nums; }
+.wish-badge {
+  position: absolute;
+  top: -.25rem;
+  inset-inline-end: -.25rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 .25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1b1208;
+  font-size: .68rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Complete covers everywhere: never crop a jacket. */
+.cover-plate .book-img,
+.cover-plate .book-img.fit-fill,
+.v3-card img,
+.v3-ribbon img,
+.v3-tile img,
+.theme-fan img,
+.fan-plate img {
+  object-fit: contain !important;
+  object-position: center;
+}
+.v3-gold, .v4-404 {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  color: #e2b866 !important;
+  -webkit-text-fill-color: #e2b866;
+}
+.v4-404 { color: var(--accent) !important; -webkit-text-fill-color: var(--accent); -webkit-text-stroke: 0; }
+
+/* Card actions stay visible; hover is not required to buy. */
+@media (hover: hover) {
+  .quick { opacity: 1; transform: none; }
+}
+
+/* Quiet the leftover 3D stack if a page still mounts it. */
+.v3-card { transform: none !important; }
+.book-card:hover .tilt-in { transform: translateY(-6px); }
+
+.page-in { animation: houseIn .42s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes houseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 640px) {
+  .house-plates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .house-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .house-archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .house-cols { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .house-hero-in { grid-template-columns: minmax(0, 1.15fr) minmax(240px, .7fr); padding: 2.4rem 1.5rem 2rem; gap: 2.4rem; }
+  .house-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .house-archive-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .house-hero-in, .house-plates { padding-inline: .7rem; }
+  .house-title { font-size: 2.05rem; }
+  .house-cta { flex-direction: column; align-items: stretch; }
+  .house-cta a { justify-content: center; }
+  .house-col, .house-author-card { grid-template-columns: 72px 1fr; }
+  .house-shelf { gap: .8rem .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-col, .page-in, .book-card:hover .tilt-in { transition: none; animation: none; transform: none; }
+}

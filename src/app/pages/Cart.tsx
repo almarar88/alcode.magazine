@@ -8,6 +8,7 @@ import { EMAIL, waMe, WHATSAPP, FREE_SHIPPING_THRESHOLD } from '../config';
 import { Mail, ArrowRight, Gift } from 'lucide-react';
 import { TrustStrip } from '../extras3';
 import { Cover, PageHead } from '../ui';
+import { Price, QtyFlow } from '../price';
 export default function Cart() {
   const { lines, setQty, remove, clear } = useCart();
   const rows = lines.map(l => { const b = byHandle(l.handle); const v = b?.variants.find(x => x.id === l.id); return b && v ? { l, b, v } : null; }).filter(Boolean) as any[];
@@ -29,16 +30,16 @@ export default function Cart() {
             <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2" role="group" aria-label={`كمية «${b.title}»`}>
                 <button type="button" className="qty-btn" aria-label="إنقاص الكمية" onClick={() => setQty(l.id, l.qty - 1)}><Minus size={16} /></button>
-                <span className="min-w-8 text-center text-lg font-bold" aria-live="polite">{l.qty}</span>
+                <span className="min-w-8 text-center text-lg font-bold" aria-live="polite"><QtyFlow value={l.qty} /></span>
                 <button type="button" className="qty-btn" aria-label="زيادة الكمية" disabled={l.qty >= MAXQ} onClick={() => setQty(l.id, l.qty + 1)}><Plus size={16} /></button>
               </div>
-              <div className="flex items-center gap-3"><span className="font-bold">{fmtPrice(Number(v.price) * l.qty)}</span><button type="button" className="tool-btn" aria-label={`حذف «${b.title}» من السلة`} onClick={() => remove(l.id)}><Trash2 size={18} /></button></div>
+              <div className="flex items-center gap-3"><span className="font-bold"><Price value={Number(v.price) * l.qty} /></span><button type="button" className="tool-btn" aria-label={`حذف «${b.title}» من السلة`} onClick={() => remove(l.id)}><Trash2 size={18} /></button></div>
             </div>
           </div>
         </li>)}</ul>
         <aside aria-label="ملخص الطلب" className="invoice h-fit border border-[var(--border-strong)] bg-[var(--card)] p-6 lg:sticky lg:top-24">
           <h2 className="sec">ملخص الطلب</h2>
-          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2"><dt>عدد النسخ</dt><dd>{rows.reduce((s, r) => s + r.l.qty, 0)}</dd><dt>المجموع الفرعي</dt><dd data-testid="subtotal">{fmtPrice(total)}</dd><dt>الشحن</dt><dd data-testid="shipping">{fmtPrice(ship)}</dd><dt className="border-t border-[var(--border)] pt-2 font-bold">المجموع</dt><dd data-testid="total" className="border-t border-[var(--border)] pt-2 text-xl font-bold">{fmtPrice(total + ship)}</dd></dl>
+          <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2"><dt>عدد النسخ</dt><dd>{rows.reduce((s, r) => s + r.l.qty, 0)}</dd><dt>المجموع الفرعي</dt><dd data-testid="subtotal"><Price value={total} /></dd><dt>الشحن</dt><dd data-testid="shipping"><Price value={ship} /></dd><dt className="border-t border-[var(--border)] pt-2 font-bold">المجموع</dt><dd data-testid="total" className="border-t border-[var(--border)] pt-2 text-xl font-bold"><Price value={total + ship} /></dd></dl>
           {FREE_SHIPPING_THRESHOLD > 0 ? <div data-testid="free-ship" className="mt-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] p-3 text-[.95rem] font-semibold"><p>{free ? 'طلبك مؤهل للشحن المجاني.' : `أضف ${fmtPrice(FREE_SHIPPING_THRESHOLD - total)} للحصول على شحن مجاني.`}</p><div className="ship-bar mt-2" role="progressbar" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(total, FREE_SHIPPING_THRESHOLD)} aria-label="التقدم نحو الشحن المجاني"><span style={{ width: `${Math.min(100, total / FREE_SHIPPING_THRESHOLD * 100)}%` }} /></div></div>
             : <p className="mt-3 rounded-xl border border-[var(--accent)] bg-[var(--accent-subtle)] p-3 text-[.95rem] font-semibold text-[var(--text-primary)]">رسوم الشحن ثابتة: 25 د.إ. لكل طلب، والمبلغ النهائي الذي تدفعه هو المجموع أعلاه.</p>}<TrustStrip col />
           <div className="mt-5"><label htmlFor="note" className="field-label flex items-center gap-2"><Gift size={18} aria-hidden="true" className="text-[var(--accent)]" />ملاحظة أو إهداء مع الطلب (اختياري)</label>

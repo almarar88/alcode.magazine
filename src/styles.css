@@ -3,6 +3,7 @@
    all mapped onto one palette: sand (#f6efe1), gold (#b07a24 / #e2b866), ink (#1b1712), date-palm brown (#5a2d1a). */
 @import "tailwindcss" source(none);
 @import "./registry/foundation.css" layer(base);
+@import "./app/house.css";
 @source "./app";
 @source "./vendor/easyui/ui.tsx";
 @source "./registry/default/{callout,steps,quote,graph-frame}";

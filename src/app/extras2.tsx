@@ -5,6 +5,7 @@ import { Link } from './router';
 import { asset, fmtPrice, permalink, variantOf, related, type Book } from './data';
 import { useCart, MAXQ } from './store';
 import { flyToCart, SHIPPING } from './extras';
+import { QtyFlow } from './price';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function BackToTop() {
@@ -43,7 +44,7 @@ export function Book3D({ b }: { b: Book }) {
 export function Qty({ q, set, label }: { q: number; set: (n: number) => void; label: string }) {
   return <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label={`الكمية: ${label}`}>
     <button type="button" className="qty-btn" disabled={q <= 1} onClick={() => set(q - 1)} aria-label="إنقاص الكمية"><Minus size={15} aria-hidden="true" /></button>
-    <span className="w-7 text-center font-bold tabular-nums" aria-live="polite">{q}</span>
+    <span className="w-7 text-center font-bold tabular-nums" aria-live="polite"><QtyFlow value={q} /></span>
     <button type="button" className="qty-btn" disabled={q >= MAXQ} onClick={() => set(q + 1)} aria-label="زيادة الكمية"><Plus size={15} aria-hidden="true" /></button>
   </div>;
 }

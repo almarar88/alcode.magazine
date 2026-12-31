@@ -5,6 +5,7 @@ import { Link, navigate } from './router';
 import { books, byHandle, fmtPrice, permalink, asset, type Book } from './data';
 import { useCart, useStored, MAXQ } from './store';
 import { smartSearch } from './search';
+import { cssEase, easeEnter } from './motion';
 
 export const SHIPPING = 25;
 export const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -33,7 +34,7 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
         <ul id="hres" role="listbox" aria-label="نتائج البحث" className="grid gap-1">{res.map((b, i) => <li key={b.handle} id={`hr-${i}`} role="option" aria-selected={i === k}>
           <Link to={`book/${b.handle}/`} onClick={() => { setOpen(false); setQ(''); }} onMouseEnter={() => setK(i)} className={`flex items-center gap-3 rounded-xl p-2 ${i === k ? 'bg-[var(--accent-subtle)]' : ''}`}>
             <span className="cover-plate cover-mini"><span className="cover-mat"><img src={thumb(b)} alt="" width={40} height={52} className="book-img" loading="lazy" /></span></span>
-            <span className="flex-1"><span className="clamp-1 font-semibold">{b.title}</span><span className="text-sm text-[var(--text-muted)]">{fmtPrice(b.price)}{!b.available && ' · نفد'}</span></span>
+            <span className="flex-1"><span className="clamp-1 font-semibold">{b.title}</span><span className="text-sm text-[var(--text-muted)]">{b.author} · {fmtPrice(b.price)}{!b.available && ' · نفد'}</span></span>
           </Link></li>)}</ul>
         <p className="mt-2 text-sm text-[var(--text-muted)]" aria-live="polite">{res.length ? <Link to={`books/?q=${encodeURIComponent(q)}`} onClick={() => setOpen(false)} className="font-semibold text-[var(--accent)] hover:underline">عرض كل النتائج في صفحة الكتب</Link> : 'لا توجد نتائج مطابقة.'}</p>
       </div>}
@@ -75,7 +76,8 @@ export function flyToCart(from: Element | null) {
   const c = img.cloneNode() as HTMLImageElement; c.removeAttribute('srcset'); c.className = 'fly-img'; Object.assign(c.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   document.body.appendChild(c);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-  c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .6}px,${dy * .6 - 60}px) scale(.45)`, opacity: .95, offset: .6 }, { transform: `translate(${dx}px,${dy}px) scale(.08)`, opacity: .3 }], { duration: 750, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { c.remove(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300 }); };
+  const mid = easeEnter(0.6);
+  c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * mid}px,${dy * mid - 60}px) scale(.45)`, opacity: .95, offset: .6 }, { transform: `translate(${dx}px,${dy}px) scale(.08)`, opacity: .3 }], { duration: 750, easing: cssEase.enter }).onfinish = () => { c.remove(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 300 }); };
 }
 
 /** Recently viewed books (this device only). */
