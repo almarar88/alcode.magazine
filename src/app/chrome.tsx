@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Heart, Menu, Search, ShoppingCart, X, ExternalLink , Mail } from 'lucide-react';
 import { ThemeSwitch, type Theme } from '@/registry/components/theme-switch/theme-switch';
 import { ReaderMenu } from './wave4';
+import { CartDrop } from './design';
 import { Link } from './router';
 import { collections, SHOP } from './data';
 import { waMe, WHATSAPP } from './config';
@@ -44,7 +45,7 @@ export function CartBadge({ open, toggle }: { open?: boolean; toggle?: () => voi
   const { count } = useCart();
   return <Link to="cart/" data-cart-target onClick={e => { if (toggle) { e.preventDefault(); toggle(); } }} aria-expanded={toggle ? open : undefined} aria-controls={toggle ? 'minicart' : undefined} className="tool-btn relative" aria-label={count ? `سلة التسوق، ${count} ${count === 1 ? 'كتاب' : 'كتب'}` : 'سلة التسوق'}>
     <ShoppingCart size={20} />
-    {count > 0 && <span aria-hidden="true" className="absolute -top-1 -end-1 grid min-w-5 h-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[.72rem] font-bold text-[#1b1208]"><QtyFlow value={count} /></span>}
+    {count > 0 && <span aria-hidden="true" className="absolute -top-1 -end-1 grid min-w-5 h-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[.72rem] font-bold text-[var(--accent-foreground)]"><QtyFlow value={count} /></span>}
   </Link>;
 }
 const NAV = [{ to: '', label: 'الرئيسية' }, { to: 'books/', label: 'كل الكتب' }, { to: 'collections/', label: 'التصنيفات' }, { to: 'authors/', label: 'المؤلفون' }, { to: 'about/', label: 'عن الدار' }, { to: 'faq/', label: 'الأسئلة' }];
@@ -56,13 +57,13 @@ export function Header({ path }: { path: string }) {
   useEffect(() => { setOpen(false); setS(false); setC(false); }, [path]);
   useSlashSearch(() => { setS(true); setC(false); });
   const cur = (to: string) => (to === '' ? path === '' : (path + '/').startsWith(to));
-  return <header className="mast sticky top-0 z-40 border-b border-[var(--border)]">
+  return <header className="mast sand-glass sticky top-0 z-40 border-b border-[var(--border)]">
     <div className="mx-auto flex max-w-[1320px] items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
       <Link to="" className="shrink-0 rounded-xl"><Logo /><span className="sr-only"> — الرئيسية</span></Link>
       <div className="ms-auto flex items-center gap-0.5 sm:gap-1.5">
         <Link to="books/" aria-label="ابحث في الكتب (اختصار: /)" aria-keyshortcuts="/" aria-expanded={sOpen} aria-controls="hsearch" onClick={e => { e.preventDefault(); setS(v => !v); setC(false); }} className="tool-btn"><Search size={20} /></Link>
         <WishLink />
-        <CartBadge open={cOpen} toggle={() => { setC(v => !v); setS(false); }} />
+        <CartDrop><CartBadge open={cOpen} toggle={() => { setC(v => !v); setS(false); }} /></CartDrop>
         <ReaderMenu />
         <ThemeSwitch theme={theme} iconOnly variant="eclipse" label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'} onThemeChange={t => setTheme(t)} />
         <SocialLinks className="hidden lg:flex" />
@@ -88,27 +89,27 @@ export function Header({ path }: { path: string }) {
 }
 
 export function Footer() {
-  const L = ({ to, children }: any) => <li><Link to={to} className="text-[#e0d4bb] hover:text-[#e2b866]"><span className="ulink">{children}</span></Link></li>;
-  return <footer className="v4-foot mt-24 bg-[var(--hero-bg)] text-[#efe4cc]">
+  const L = ({ to, children }: any) => <li><Link to={to} className="text-[var(--text-secondary)] hover:text-[var(--accent)]"><span className="ulink">{children}</span></Link></li>;
+  return <footer className="v4-foot mt-24 bg-[var(--hero-bg)] text-[var(--hero-fg)]">
     <div className="v4-foot-mark" aria-hidden="true">متجر الكود</div>
     <div className="pattern">
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div style={{ ['--text-primary' as any]: '#f6efe1', ['--text-muted' as any]: '#e0d4bb', ['--logo' as any]: '#f3e9d2' }}>
+        <div>
           <Logo />
-          <p className="mt-4 max-w-sm text-[#e0d4bb]">متجر إصدارات مؤسسة الكود لنشر الكتب. الأسعار بالدرهم الإماراتي، ويتم الدفع والشحن عبر متجر الكود الرسمي.</p>
+          <p className="mt-4 max-w-sm text-[var(--text-secondary)]">متجر إصدارات مؤسسة الكود لنشر الكتب. الأسعار بالدرهم الإماراتي، ويتم الدفع والشحن عبر متجر الكود الرسمي.</p>
           <p className="mt-4 flex flex-col items-start gap-2">
-            <a href="mailto:info@alcode.ae" data-testid="footer-email" className="inline-flex items-center gap-2 font-semibold text-[#f6efe1] hover:text-[#e2b866]"><Mail size={18} aria-hidden="true" /><span dir="ltr" className="ulink">info@alcode.ae</span></a>
-            <a href={waMe('مرحباً، أستفسر عن إصدارات مؤسسة الكود.')} data-testid="footer-wa" target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-[#f6efe1] hover:text-[#e2b866]">واتساب <span dir="ltr" className="ulink">+{WHATSAPP}</span></a>
+            <a href="mailto:info@alcode.ae" data-testid="footer-email" className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"><Mail size={18} aria-hidden="true" /><span dir="ltr" className="ulink">info@alcode.ae</span></a>
+            <a href={waMe('مرحباً، أستفسر عن إصدارات مؤسسة الكود.')} data-testid="footer-wa" target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]">واتساب <span dir="ltr" className="ulink">+{WHATSAPP}</span></a>
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3"><SocialLinks dark /></div>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><SocialLinks /></div>
         </div>
-        <div><h2 className="text-base text-[#f6efe1]">التصنيفات</h2><ul className="mt-3 space-y-1.5"><L to="books/">كل الكتب</L>{collections.map(c => <L key={c.handle} to={`collection/${c.handle}/`}>{c.title}</L>)}</ul></div>
-        <div><h2 className="text-base text-[#f6efe1]">المتجر</h2><ul className="mt-3 space-y-1.5">
+        <div><h2 className="text-base text-[var(--text-primary)]">التصنيفات</h2><ul className="mt-3 space-y-1.5"><L to="books/">كل الكتب</L>{collections.map(c => <L key={c.handle} to={`collection/${c.handle}/`}>{c.title}</L>)}</ul></div>
+        <div><h2 className="text-base text-[var(--text-primary)]">المتجر</h2><ul className="mt-3 space-y-1.5">
           <L to="ask/">مساعد الكود</L><L to="pick/">اختر لي كتابًا</L><L to="gift/">اختيار هدية</L><L to="compare/">مقارنة الكتب</L><L to="map/">خريطة الأماكن</L><L to="library/">مكتبتي</L><L to="track/">تتبّع الطلب</L><L to="club/">نادي قرّاء الكود</L><L to="news/">الأخبار</L><L to="index/">فهرس العناوين</L><L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
-          <li><a href={SHOP} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#e0d4bb] hover:text-[#e2b866]"><span className="ulink">متجر الكود الرسمي</span><ExternalLink size={14} aria-hidden="true" /></a></li>
+          <li><a href={SHOP} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)]"><span className="ulink">متجر الكود الرسمي</span><ExternalLink size={14} aria-hidden="true" /></a></li>
         </ul></div>
       </div>
-      <div className="border-t border-white/10"><p className="mx-auto max-w-[1320px] px-4 py-4 text-sm text-[#e0d4bb] sm:px-6">© مؤسسة الكود لنشر الكتب · بيانات الكتب والأسعار من متجر الكود الرسمي alcode.ae</p></div>
+      <div className="border-t border-[var(--border)]"><p className="mx-auto max-w-[1320px] px-4 py-4 text-sm text-[var(--text-secondary)] sm:px-6">© مؤسسة الكود لنشر الكتب · بيانات الكتب والأسعار من متجر الكود الرسمي alcode.ae</p></div>
     </div>
   </footer>;
 }

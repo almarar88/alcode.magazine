@@ -19,6 +19,8 @@ import { CollectionsPage, PageFade } from './wave2';
 import { AskPage, Assistant, Moderate, Picker } from './assistant';
 import { ComparePage, GiftPage, IndexPage, InstallPrompt, LibraryPage, MapPage, NewsPage, ReadSample, TrackPage } from './wave4';
 import { ClubPage, ClubTerms } from './loyalty';
+import { DragProvider } from './design';
+import { useWishlist } from './store';
 import { LayoutGroup } from 'motion/react';
 const SITE = 'متجر الكود للكتب';
 const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء', gift: 'اختيار هدية', compare: 'مقارنة الكتب', map: 'خريطة الأماكن', library: 'مكتبتي', track: 'تتبّع الطلب', news: 'الأخبار والإصدارات', index: 'فهرس العناوين', read: 'اقرأ عينة', club: 'نادي قرّاء الكود' };
@@ -68,7 +70,8 @@ export default function App() {
   useEffect(() => { if (first.current) { first.current = false; return; }
     const t = setTimeout(() => { const gc = (window as any).goatcounter; if (gc?.count) gc.count({ path: location.pathname + location.search, title: document.title }); }, 300); return () => clearTimeout(t); }, [path]);
   useEffect(() => { const t = titleFor(path); document.title = t ? `${t} — ${SITE}` : `${SITE} · Alcode Books`; }, [path]);
-  return <>
+  const wish = useWishlist();
+  return <DragProvider onReorder={(list, from, to) => { if (list === 'wishlist') wish.reorder(from, to); if (list === 'compare') dispatchEvent(new CustomEvent('alcode-compare-reorder', { detail: { from, to } })); }}>
     <a href="#main" className="skip">تخطَّ إلى المحتوى</a>
     <ScrollFilament />
     <Header path={path} />
@@ -78,5 +81,5 @@ export default function App() {
     <BackToTop />
     <BottomNav path={path} />
     {path !== 'ask' && path !== 'moderate' && <Assistant />}
-  </>;
+  </DragProvider>;
 }

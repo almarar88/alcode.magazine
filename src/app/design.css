@@ -1,0 +1,22 @@
+.sand-glass { background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(16px) saturate(1.15); }
+.mast.sand-glass, .bnav.sand-glass { background: color-mix(in srgb, var(--background) 78%, transparent); }
+.tier-card.sand-glass, .sand-glass .tier-card { background: color-mix(in srgb, var(--card) 70%, transparent); }
+.cart-drop-on { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
+.drag-book { display: inline-flex; cursor: grab; touch-action: none; }
+.drag-book.is-dragging { opacity: 1; }
+.sort-row { cursor: grab; }
+.cover-marquee { overflow: hidden; border-block: 1px solid var(--border); background: var(--surface-raised); padding: .8rem 0; }
+.cover-marquee-track { display: flex; gap: 1rem; width: max-content; animation: coverMarquee 42s linear infinite; }
+.cover-marquee-item img, .velocity-track img { display: block; width: 92px; height: 128px; object-fit: contain; background: var(--card); }
+.velocity-strip { overflow: hidden; padding: 1rem 0 0; }
+.velocity-track { display: flex; gap: 1rem; justify-content: center; will-change: transform; }
+.velocity-track img { width: 110px; height: 150px; }
+.tier-gauge { margin: .6rem 0 0; display: grid; justify-items: center; gap: .2rem; color: var(--text-primary); }
+.tier-gauge figcaption { font-weight: 700; }
+.cover-reveal { animation: coverReveal .7s var(--ease) both; }
+.affect-press button { border-radius: 999px; background: var(--accent) !important; color: var(--accent-foreground) !important; font: inherit; font-weight: 700; }
+@keyframes coverMarquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@keyframes coverReveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cover-marquee-track, .cover-reveal, .velocity-track { animation: none; transform: none; }
+}

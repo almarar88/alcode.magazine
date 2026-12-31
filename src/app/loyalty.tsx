@@ -3,6 +3,8 @@ import { Link } from './router';
 import { api, API } from './api';
 import { QtyFlow } from './price';
 import { fmtPrice } from './data';
+import { Price } from './price';
+import { TierGauge } from './design';
 
 const token = () => localStorage.getItem('alcode-club') || '';
 const latn = (n: number) => Number(n || 0).toLocaleString('en-US');
@@ -57,15 +59,16 @@ export function ClubPage() {
     </form>}
     {msg && <p className="mt-3">{msg}</p>}
     {me && <div className="mt-5 grid gap-4">
-      <section className={`tier-card tier-${me.tier?.id || 'bronze'}`} data-testid="tier-card">
+      <section className={`tier-card sand-glass tier-${me.tier?.id || 'bronze'}`} data-testid="tier-card">
         <p className="tier-kicker">نادي قرّاء الكود</p>
         <h2 className="display text-3xl">المستوى {me.tier?.name}</h2>
+        <TierGauge value={me.year_spend} max={me.tier?.next || me.year_spend || 1} label={me.tier?.next ? `باقي ${fmtPrice(Math.max(0, me.tier.next - me.year_spend))} للمستوى ${me.tier.id === 'bronze' ? 'الفضي' : 'الذهبي'}` : 'أعلى مستوى'} />
         <p className="mt-3 text-sm">الرصيد</p>
         <p className="text-5xl font-bold"><QtyFlow value={Number(me.points) || 0} /></p>
         <p className="mt-2">معلّق: {latn(me.pending)} نقطة</p>
         <div className="ship-bar mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={me.tier?.next || me.year_spend || 1} aria-valuenow={me.year_spend} aria-label="التقدم للمستوى التالي"><span style={{ width: `${Math.min(100, (me.year_spend / (me.tier?.next || me.year_spend || 1)) * 100)}%` }} /></div>
-        <p className="mt-2">{me.tier?.next ? `باقي ${fmtPrice(Math.max(0, me.tier.next - me.year_spend))} للمستوى ${me.tier.id === 'bronze' ? 'الفضي' : 'الذهبي'}` : 'أنت في أعلى مستوى.'}</p>
-        <p className="mt-1 text-sm">إنفاق السنة: {fmtPrice(me.year_spend)}</p>
+        <p className="mt-2">{me.tier?.next ? <>باقي <Price value={Math.max(0, me.tier.next - me.year_spend)} /> للمستوى {me.tier.id === 'bronze' ? 'الفضي' : 'الذهبي'}</> : 'أنت في أعلى مستوى.'}</p>
+        <p className="mt-1 text-sm">إنفاق السنة: <Price value={me.year_spend} /></p>
         <button type="button" className="ghost-btn mt-3" onClick={async () => { try { await club('/loyalty/birthday', {}); await load(); setMsg('أُضيفت مكافأة شهر الميلاد.'); } catch { setMsg('مكافأة الميلاد متاحة في شهر ميلادك مرة واحدة في السنة.'); } }}>مكافأة شهر الميلاد</button>
       </section>
       <section className="ai-block">

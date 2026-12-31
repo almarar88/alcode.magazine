@@ -87,14 +87,14 @@ function Tabs() {
 export default function Author() {
   const mine = authorBooks();
   return <main id="main">
-    <section className="ink-hero relative overflow-hidden bg-[var(--hero-bg)] text-[#f6efe1]"><div className="pattern"><div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[340px_1fr] md:py-16">
-      <div className="mx-auto w-56 md:w-full"><div className="portrait-frame overflow-hidden rounded-[2rem] border-4 border-[#e2b866]/70 bg-[#f6efe1]"><Portrait eager className="aspect-[720/829] w-full" /></div></div>
+    <section className="ink-hero relative overflow-hidden bg-[var(--hero-bg)] text-[var(--hero-fg)]"><div className="pattern"><div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[340px_1fr] md:py-16">
+      <div className="mx-auto w-56 md:w-full"><div className="portrait-frame overflow-hidden rounded-[2rem] border-4 border-[var(--hero-gold)] bg-[var(--card)]"><Portrait eager className="aspect-[720/829] w-full" /></div></div>
       <div>
-        <h1 className="display text-[#f6efe1]">{A.name}</h1>
-        <p className="mt-3 text-xl text-[#e2b866]">{A.title.replace(/\.$/, '')}</p>
-        <p className="mt-4 max-w-3xl text-lg leading-9 text-[#efe5cf]">{A.bio}</p>
-        <p className="mt-3 text-[#e0d4bb]"><span className="font-bold text-[#f6efe1]">تاريخ ومكان الميلاد: </span>{A.born}</p>
-        <div className="mt-6 flex flex-wrap gap-3"><a href="#books" className="store-btn">كتبه في المتجر</a><a href="#cv" className="ghost-btn !border-white/50 !text-[#f6efe1] hover:!bg-white/10">السيرة والمؤلفات</a></div>
+        <h1 className="display text-[var(--hero-fg)]">{A.name}</h1>
+        <p className="mt-3 text-xl text-[var(--hero-gold)]">{A.title.replace(/\.$/, '')}</p>
+        <p className="mt-4 max-w-3xl text-lg leading-9 text-[var(--text-secondary)]">{A.bio}</p>
+        <p className="mt-3 text-[var(--text-secondary)]"><span className="font-bold text-[var(--text-primary)]">تاريخ ومكان الميلاد: </span>{A.born}</p>
+        <div className="mt-6 flex flex-wrap gap-3"><a href="#books" className="store-btn">كتبه في المتجر</a><a href="#cv" className="ghost-btn">السيرة والمؤلفات</a></div>
       </div>
     </div></div></section>
     <section aria-label="أرقام من السيرة" className="mx-auto max-w-[1320px] px-4 sm:px-6"><ul className="stat-band">

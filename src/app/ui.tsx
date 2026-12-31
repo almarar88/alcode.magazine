@@ -6,6 +6,7 @@ import { asset, fmtPrice, variantOf, permalink, collectionTitle, type Book } fro
 import { Price } from './price';
 import { useCart, useWishlist, useStored } from './store';
 import { flyToCart, useRecent } from './extras';
+import { AffectPress, DragBook } from './design';
 import { byHandle } from './data';
 
 type Img = Book['images'][number] & { cut?: string; cutSm?: string };
@@ -14,16 +15,7 @@ const imgOf = (b: Book, i = 0) => b.images[i] as Img | undefined;
 /** Pointer-following tilt (≤8deg), tap tilt on touch; CSS vars only, so it's cheap and reduced-motion safe (see .tilt in styles.css). */
 function useTilt<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current; if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const set = (x: number, y: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { el.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`); el.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`); }); };
-    const move = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); set((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); };
-    const leave = () => set(0, 0);
-    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse') return; const r = el.getBoundingClientRect(); set(((e.clientX - r.left) / r.width - .5) * .6, ((e.clientY - r.top) / r.height - .5) * .6); setTimeout(leave, 450); };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); el.addEventListener('pointerdown', down);
-    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); el.removeEventListener('pointerdown', down); cancelAnimationFrame(raf); };
-  }, []);
+  useEffect(() => { /* Cover tilt stays off: the heritage catalog keeps jackets flat and text sharp. */ }, []);
   return ref;
 }
 
@@ -51,10 +43,10 @@ export function AddButton({ b, className = '', label = 'أضف إلى السلة
   if (!b.available) return icon ? null : <button type="button" disabled className={`ghost-btn opacity-60 ${className}`}>غير متوفر</button>;
   const go = (e?: React.MouseEvent) => { add(v.id, b.handle); flyToCart(e?.currentTarget ?? null); setDone(true); setTimeout(() => setDone(false), 1600); };
   if (icon) return <button type="button" onClick={go} aria-label={`أضف «${b.title}» إلى السلة`} className={`tool-btn quick-btn ${className}`}>{done ? <Check size={18} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />}<span className="sr-only" aria-live="polite">{done ? `أُضيف «${b.title}» إلى السلة` : ''}</span></button>;
-  return <button type="button" className={`ink-btn ${className}`} onClick={go}>
-    {done ? <Check size={18} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />}{done ? 'أُضيف إلى السلة' : label}
+  return <span className={className}>
+    <AffectPress label={done ? 'أُضيف إلى السلة' : label} onClick={e => go(e)} />
     <span className="sr-only" aria-live="polite">{done ? `أُضيف «${b.title}» إلى السلة` : ''}</span>
-  </button>;
+  </span>;
 }
 export function WishButton({ b, compact = false, className = '' }: { b: Book; compact?: boolean; className?: string }) {
   const w = useWishlist(); const on = w.has(b.handle);
@@ -79,7 +71,7 @@ function useReveal<T extends HTMLElement>() {
 export function BookCard({ b, eager = false, list = false, onQuick, quickOpen = false }: { b: Book; eager?: boolean; list?: boolean; onQuick?: () => void; quickOpen?: boolean }) {
   return <article className={`book-card group relative h-full ${list ? 'grid grid-cols-[96px_1fr] items-center gap-4 sm:grid-cols-[120px_1fr_auto]' : 'flex flex-col'}`}>
     <div className="relative">
-      <Link to={`book/${b.handle}/`} className="block" aria-label={b.title} tabIndex={-1}><Cover b={b} eager={eager} morph /></Link>
+      <DragBook handle={b.handle}><Link to={`book/${b.handle}/`} className="block" aria-label={b.title} tabIndex={-1}><Cover b={b} eager={eager} morph /></Link></DragBook>
       {!list && <div className="quick mt-2 flex justify-center gap-2">
         <AddButton b={b} icon /><WishButton b={b} compact />
         {onQuick && <button type="button" onClick={onQuick} aria-expanded={quickOpen} aria-label={`نظرة سريعة على «${b.title}»`} className="tool-btn quick-btn"><Eye size={18} aria-hidden="true" /></button>}
@@ -139,10 +131,10 @@ export function Grid({ items, eager = 0, view = 'grid' }: { items: Book[]; eager
   return <ul ref={ref} className={list ? 'grid gap-4' : 'grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4'} data-view={view}>
     <AnimatePresence mode="popLayout" initial={false}>
       {items.map((b, i) => <Fragment key={b.handle}>
-        <motion.li layout={!rm} transition={t} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }} data-reveal className={list ? 'border-b border-[var(--border)] pb-4' : ''}>
+        <motion.li layout={!rm} transition={t} initial={false} animate={{ y: 0 }} data-reveal className={list ? 'border-b border-[var(--border)] pb-4' : ''}>
           <BookCard b={b} eager={i < eager} list={list} quickOpen={open === b.handle} onQuick={() => setOpen(open === b.handle ? null : b.handle)} />
         </motion.li>
-        {ob && i === after && <motion.li key={'ql-' + ob.handle} layout={!rm} className="col-span-full" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={t}><QuickLook b={ob} onClose={() => setOpen(null)} /></motion.li>}
+        {ob && i === after && <motion.li key={'ql-' + ob.handle} layout={!rm} className="col-span-full" initial={false} animate={{ y: 0 }} transition={t}><QuickLook b={ob} onClose={() => setOpen(null)} /></motion.li>}
       </Fragment>)}
     </AnimatePresence>
   </ul>;

@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import NumberFlow from '@number-flow/react';
-import { fmtPrice } from './data';
+import { reducedMotion } from './motion';
 
-/** Visible catalog price. Kept as plain text so Arabic currency stays fully legible. */
+/** Catalog price: NumberFlow ticks the digits, and «د.إ.» stays plain text so the currency remains fully legible. */
 export function Price({ value, className = '' }: { value: number; className?: string }) {
-  return <span className={`price-flow ${className}`.trim()}>{fmtPrice(value)}</span>;
+  const [live, setLive] = useState(false);
+  useEffect(() => { setLive(!reducedMotion()); }, []);
+  const n = Number(value) || 0;
+  return <span className={`price-flow ${className}`.trim()}>
+    <span className="sr-only">{n.toLocaleString('en-US')} د.إ.</span>
+    {live ? <NumberFlow className="tabular-nums" value={n} locales="en-US" format={{ maximumFractionDigits: 2 }} /> : n.toLocaleString('en-US')}
+    {' '}د.إ.
+  </span>;
 }
 
 /** Quantity steppers: NumberFlow is reliable for plain integers. */

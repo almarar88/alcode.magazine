@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), VitePWA({
     registerType: 'autoUpdate', injectRegister: 'script-defer', includeAssets: ['favicon.svg', 'brand/apple-touch-icon.png'],
     manifest: { name: 'متجر الكود للكتب', short_name: 'متجر الكود', description: 'متجر كتب مؤسسة الكود لنشر الكتب.', lang: 'ar', dir: 'rtl',
-      start_url: '/', scope: '/', display: 'standalone', background_color: '#f6efe1', theme_color: '#1b1712',
+      start_url: '/', scope: '/', display: 'standalone', background_color: '#fbf6ec', theme_color: '#f3e6cf',
       icons: [{ src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/brand/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
       globPatterns: ['_app/**/*.{js,css}', 'fonts/**/*.woff2', 'favicon.svg', 'brand/*.{svg,png}', 'offline.html'], maximumFileSizeToCacheInBytes: 4_000_000,

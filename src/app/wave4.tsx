@@ -5,6 +5,8 @@ import { books, byHandle, asset, fmtPrice, variantOf, SHOP, permalink, type Book
 import { useCart, useWishlist } from './store';
 import { useRecent } from './extras';
 import { api } from './api';
+import { SortList, SortRow } from './design';
+import { Price } from './price';
 import { waMe } from './config';
 import summaries from '../generated/summaries.json';
 import news from '../generated/news.json';
@@ -165,11 +167,12 @@ export function ComparePage() {
   const [picked, setPicked] = useState<string[]>([]);
   const [verdict, setVerdict] = useState('');
   const chosen = picked.map(byHandle).filter(Boolean) as Book[];
+  useEffect(() => { const on = (e: Event) => { const { from, to } = (e as CustomEvent).detail; setPicked(xs => { const i = xs.indexOf(from), j = xs.indexOf(to); if (i < 0 || j < 0) return xs; const n = [...xs]; n.splice(j, 0, n.splice(i, 1)[0]); return n; }); }; addEventListener('alcode-compare-reorder', on); return () => removeEventListener('alcode-compare-reorder', on); }, []);
   return <main id="main" className="mx-auto max-w-[1100px] px-4 py-8" data-testid="compare">
     <h1 className="display">مقارنة الكتب</h1>
     <p className="mt-2">اختر كتابين أو ثلاثة.</p>
     <div className="mt-3 flex flex-wrap gap-2">{books.map(b => <button key={b.handle} type="button" className="cat-chip" aria-pressed={picked.includes(b.handle)} onClick={() => setPicked(xs => xs.includes(b.handle) ? xs.filter(x => x !== b.handle) : xs.length < 3 ? [...xs, b.handle] : xs)}>{b.title}</button>)}</div>
-    <div className="mt-4 grid gap-3 md:grid-cols-3">{chosen.map(b => <article key={b.handle} className="ai-block"><img src={asset(b.images[0]?.sm)} alt="" className="mx-auto h-40 object-contain" /><h2 className="mt-2 font-bold">{b.title}</h2><p>{b.author}</p><p>{fmtPrice(b.price)}</p><p className="mt-2 leading-7">{b.description[0]}</p></article>)}</div>
+    <SortList ids={picked} list="compare" axis="x"><ul className="mt-4 grid gap-3 md:grid-cols-3">{chosen.map(b => <SortRow key={b.handle} id={b.handle} list="compare"><article className="ai-block"><img src={asset(b.images[0]?.sm)} alt="" className="mx-auto h-40 object-contain" /><h2 className="mt-2 font-bold">{b.title}</h2><p>{b.author}</p><p><Price value={b.price} /></p><p className="mt-2 leading-7">{b.description[0]}</p><p className="mt-2 text-sm text-[var(--text-muted)]">اسحب لإعادة الترتيب</p></article></SortRow>)}</ul></SortList>
     <button type="button" className="ink-btn mt-4" disabled={chosen.length < 2} onClick={async () => { try { const d = await api('/compare', { handles: chosen.map(b => b.handle) }); setVerdict(d.verdict || ''); } catch { setVerdict('المقارنة غير متاحة الآن. راسلنا على واتساب.'); } }}>أيّها يناسبك؟</button>
     {verdict && <p className="mt-3 leading-8">{verdict}</p>}
   </main>;

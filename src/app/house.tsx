@@ -5,6 +5,7 @@ import { Cover } from './ui';
 import { Price } from './price';
 import { LogoMark } from './art';
 import { HeroReveal, Magnetic, useArchiveReveal } from './wave2';
+import { useCoverReveal } from './design';
 
 type Inside = { src: string; sm: string; md?: string; w: number; h: number; caption: string; handle: string };
 const inside = (data as { inside: Inside[] }).inside;
@@ -18,6 +19,7 @@ const HERO_PLATES = [
 
 /** Publishing-house opening: identity, newest complete cover, real pages from the books. */
 export function HouseHero() {
+  useCoverReveal();
   const lead = newest()[0];
   const plates = HERO_PLATES.map(src => inside.find(i => i.src === src)).filter(Boolean) as Inside[];
   return (

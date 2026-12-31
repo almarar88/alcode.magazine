@@ -5,6 +5,7 @@ import data from '../generated/store.json';
 import { asset, type Book } from './data';
 import { Link } from './router';
 import { useCart, useWishlist } from './store';
+import { CartDrop } from './design';
 import { SOCIAL } from './chrome';
 import { EMAIL, waMe } from './config';
 type Inside = { src: string; sm: string; w: number; h: number; caption: string; handle: string };
@@ -14,9 +15,10 @@ export function BottomNav({ path }: { path: string }) {
   const { count } = useCart(); const { list } = useWishlist();
   const items = [{ to: '', l: 'الرئيسية', I: Home }, { to: 'books/', l: 'الكتب', I: BookOpen }, { to: 't/', l: 'المجموعات', I: Layers }, { to: 'wishlist/', l: 'الأمنيات', I: Heart, n: list.length }, { to: 'cart/', l: 'السلة', I: ShoppingBag, n: count }];
   const cur = (to: string) => (to === '' ? path === '' : (path + '/').startsWith(to));
-  return <nav aria-label="التنقل السريع" className="bnav md:hidden">
-    <ul>{items.map(({ to, l, I, n }) => <li key={to}><Link to={to} aria-current={cur(to) ? 'page' : undefined} data-testid={`bnav-${to || 'home'}`}>
-      <span className="relative"><I size={22} aria-hidden="true" />{!!n && <span className="bnav-badge" aria-label={`${n}`}>{n}</span>}</span><span>{l}</span></Link></li>)}</ul>
+  return <nav aria-label="التنقل السريع" className="bnav sand-glass md:hidden">
+    <ul>{items.map(({ to, l, I, n }) => <li key={to}>{to === 'cart/' ? <CartDrop><Link to={to} aria-current={cur(to) ? 'page' : undefined} data-testid={`bnav-${to || 'home'}`}>
+      <span className="relative"><I size={22} aria-hidden="true" />{!!n && <span className="bnav-badge" aria-label={`${n}`}>{n}</span>}</span><span>{l}</span></Link></CartDrop> : <Link to={to} aria-current={cur(to) ? 'page' : undefined} data-testid={`bnav-${to || 'home'}`}>
+      <span className="relative"><I size={22} aria-hidden="true" />{!!n && <span className="bnav-badge" aria-label={`${n}`}>{n}</span>}</span><span>{l}</span></Link>}</li>)}</ul>
   </nav>;
 }
 
@@ -54,9 +56,9 @@ export function SampleViewer({ b }: { b: Book }) {
 
 export function FollowCTA() {
   return <section aria-labelledby="follow-h" className="mx-auto max-w-[1320px] px-4 pt-14 sm:px-6">
-    <div className="follow relative overflow-hidden rounded-3xl p-8 text-[#f6efe1] sm:p-12">
-      <h2 id="follow-h" className="sec text-[#f6efe1]">تابع إصداراتنا الجديدة</h2>
-      <p className="mt-3 max-w-xl text-lg leading-8 text-[#efe5cf]">نعلن عن الكتب الجديدة والمجموعات المختارة على حساباتنا، ويسعدنا تواصلك بالبريد لأي استفسار عن الطلبات.</p>
+    <div className="follow relative overflow-hidden rounded-3xl p-8 text-[var(--text-primary)] sm:p-12">
+      <h2 id="follow-h" className="sec">تابع إصداراتنا الجديدة</h2>
+      <p className="mt-3 max-w-xl text-lg leading-8 text-[var(--text-secondary)]">نعلن عن الكتب الجديدة والمجموعات المختارة على حساباتنا، ويسعدنا تواصلك بالبريد لأي استفسار عن الطلبات.</p>
       <div className="mt-6 flex flex-wrap gap-3">{SOCIAL.map(({ href, label, Icon }) => <a key={href} href={href} target="_blank" rel="noopener" className="follow-btn"><Icon />{label}</a>)}
         <a href={`mailto:${EMAIL}`} className="follow-btn"><Mail size={18} aria-hidden="true" />{EMAIL}</a>
         <a href={waMe('مرحباً، أرغب في معرفة الإصدارات الجديدة من متجر الكود.')} target="_blank" rel="noopener" className="follow-btn">تنبيهات واتساب</a></div>

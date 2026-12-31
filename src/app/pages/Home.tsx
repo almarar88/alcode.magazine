@@ -10,6 +10,7 @@ import { HouseHero, NewestShelf, CollectionIndex, ArchiveGrid, HouseClose } from
 import { PickedForYou } from '../wave2';
 import { Newsletter } from '../assistant';
 import { BecauseYouViewed, NewsBanner } from '../wave4';
+import { CoverMarquee, VelocityStrip } from '../design';
 
 export default function Home() {
   const fe = featured.map(byHandle).filter(Boolean) as Book[];
@@ -17,6 +18,8 @@ export default function Home() {
   const pick = fe.filter(b => !nw.includes(b)).slice(0, 10);
   return <main id="main" className="home-flow">
     <HouseHero />
+    <CoverMarquee />
+    <VelocityStrip />
     <NewsBanner />
     <Sadu />
     <NewestShelf />

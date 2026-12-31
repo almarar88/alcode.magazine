@@ -19,5 +19,6 @@ export function useCart() {
 }
 export function useWishlist() {
   const [list, setList] = useStored<string[]>('alcode-wishlist', []);
-  return { list, has: (h: string) => list.includes(h), toggle: (h: string) => setList(l => l.includes(h) ? l.filter(x => x !== h) : [...l, h]) };
+  const reorder = (from: string, to: string) => setList(l => { const i = l.indexOf(from), j = l.indexOf(to); if (i < 0 || j < 0) return l; const n = [...l]; n.splice(j, 0, n.splice(i, 1)[0]); return n; });
+  return { list, has: (h: string) => list.includes(h), toggle: (h: string) => setList(l => l.includes(h) ? l.filter(x => x !== h) : [...l, h]), reorder };
 }
