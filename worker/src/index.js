@@ -1,5 +1,6 @@
 import catalog from '../catalog.json';
 import summaries from '../summaries.json';
+import { handleZiina, handleZiinaAdmin } from './ziina.js';
 
 const ORIGINS = new Set([
   'https://blog.alcode.ae',
@@ -19,6 +20,7 @@ const LIMITS = {
   alert: [4, 3600],
   insight: [40, 600],
   similar: [20, 600],
+  pay: [8, 600],
 };
 
 function allowedOrigin(origin) {
@@ -205,6 +207,11 @@ export default {
 
     try {
       if (url.pathname === '/health') return json(req, { ok: true, books: BOOKS.length });
+
+      if (url.pathname.startsWith('/pay/ziina')) {
+        const paid = await handleZiina(req, env, url, { json, readBody, allowedOrigin, limited, books: BY, loyaltySettings, tierOf, addPoints });
+        if (paid) return paid;
+      }
 
       if (url.pathname === '/internal/reindex' && req.method === 'POST') {
         const auth = req.headers.get('Authorization') || '';
@@ -525,6 +532,10 @@ export default {
       if (url.pathname.startsWith('/mod/')) {
         if (await limited(env, req, 'mod')) return json(req, { error: 'rate' }, 429);
         if (!(await sessionOk(env, req))) return json(req, { error: 'auth' }, 401);
+        if (url.pathname.startsWith('/mod/orders')) {
+          const admin = await handleZiinaAdmin(req, env, url, { json, readBody, corsHeaders });
+          if (admin) return admin;
+        }
         if (url.pathname === '/mod/password' && req.method === 'POST') {
           const body = await readBody(req);
           const current = String(body?.current || '');

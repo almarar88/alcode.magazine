@@ -79,8 +79,12 @@ export function routesList() {
     { path: 'club/', title: 'نادي قرّاء الكود', desc: 'نقاط نادي قرّاء الكود على سعر الكتب المدفوعة، دون احتساب الشحن.' },
     { path: 'club/terms/', title: 'شروط نادي قرّاء الكود', desc: 'كيف تُكسب نقاط النادي وكيف تُستبدل.' },
     { path: 'moderate/', title: 'مراجعة الآراء', desc: 'صفحة مراجعة آراء القرّاء.' },
+    { path: 'checkout/', title: 'الدفع المباشر', desc: 'دفع طلب متجر الكود مباشرة عبر Ziina.' },
+    { path: 'pay/success/', title: 'نتيجة الدفع', desc: 'تأكيد طلب مدفوع في متجر الكود.' },
+    { path: 'pay/cancel/', title: 'أُلغي الدفع', desc: 'أُلغي دفع طلب متجر الكود.' },
+    { path: 'pay/failed/', title: 'تعذّر الدفع', desc: 'تعذّر دفع طلب متجر الكود.' },
   ];
 }
-const sm = routesList().filter(r => !['cart/', 'wishlist/', 'moderate/', 'library/', 'track/', 'club/'].includes(r.path)).map(r => `<url><loc>${encodeURI(url(r.path))}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${r.kind === 'product' || !r.path ? '<changefreq>weekly</changefreq>' : ''}</url>`).join('');
+const sm = routesList().filter(r => !['cart/', 'wishlist/', 'moderate/', 'library/', 'track/', 'club/', 'checkout/', 'pay/success/', 'pay/cancel/', 'pay/failed/'].includes(r.path)).map(r => `<url><loc>${encodeURI(url(r.path))}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${r.kind === 'product' || !r.path ? '<changefreq>weekly</changefreq>' : ''}</url>`).join('');
 fs.writeFileSync(path.join(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sm}</urlset>\n`);
 console.log(`store: ${books.length} books, ${collections.length} collections`);

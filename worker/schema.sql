@@ -113,3 +113,32 @@ CREATE TABLE IF NOT EXISTS loyalty_rewards (
   status TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ziina_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_ref TEXT NOT NULL UNIQUE,
+  intent_id TEXT UNIQUE,
+  status TEXT NOT NULL,
+  fulfillment TEXT NOT NULL DEFAULT 'unfulfilled',
+  customer_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT NOT NULL,
+  emirate TEXT NOT NULL,
+  address TEXT NOT NULL,
+  note TEXT,
+  items_json TEXT NOT NULL,
+  subtotal REAL NOT NULL,
+  shipping REAL NOT NULL,
+  total REAL NOT NULL,
+  amount_fils INTEGER NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'AED',
+  test INTEGER NOT NULL DEFAULT 1,
+  redirect_url TEXT,
+  loyalty_awarded INTEGER NOT NULL DEFAULT 0,
+  notify_channel TEXT,
+  notify_detail TEXT,
+  created_at TEXT NOT NULL,
+  paid_at TEXT,
+  shipped_at TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ziina_orders_status ON ziina_orders (status, created_at);
