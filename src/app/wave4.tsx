@@ -235,23 +235,38 @@ export function IndexPage() {
   </main>;
 }
 
-export function ReaderTools() {
+function useReaderPrefs() {
   const [size, setSize] = useState(() => localStorage.getItem('alcode-read') || '100');
   const [contrast, setContrast] = useState(() => localStorage.getItem('alcode-contrast') === '1');
   useEffect(() => { document.documentElement.style.setProperty('--read-scale', String(Number(size) / 100)); localStorage.setItem('alcode-read', size); }, [size]);
   useEffect(() => { document.documentElement.dataset.contrast = contrast ? 'high' : ''; localStorage.setItem('alcode-contrast', contrast ? '1' : '0'); }, [contrast]);
-  return <div className="reader-tools" data-testid="reader-tools">
-    <label>حجم الخط <input type="range" min={90} max={130} value={size} onChange={e => setSize(e.target.value)} /></label>
+  return { size, setSize, contrast, setContrast };
+}
+
+export function ReaderMenu({ inline = false }: { inline?: boolean }) {
+  const { size, setSize, contrast, setContrast } = useReaderPrefs();
+  const [open, setOpen] = useState(inline);
+  const panel = <div className="reader-panel" data-testid="reader-tools">
+    <label>حجم الخط <input className="reader-range" type="range" min={90} max={130} value={size} onChange={e => setSize(e.target.value)} /></label>
     <button type="button" className="ghost-btn" aria-pressed={contrast} onClick={() => setContrast(v => !v)}>تباين أعلى</button>
-    <InstallPrompt />
+  </div>;
+  if (inline) return panel;
+  return <div className="reader-menu">
+    <button type="button" className="tool-btn reader-aa" aria-expanded={open} aria-label="خيارات القراءة" onClick={() => setOpen(v => !v)}>آأ</button>
+    {open && panel}
   </div>;
 }
 
 export function InstallPrompt() {
   const [ev, setEv] = useState<any>(null);
+  const [hide, setHide] = useState(() => localStorage.getItem('alcode-install-hide') === '1');
   useEffect(() => { const on = (e: any) => { e.preventDefault(); setEv(e); }; addEventListener('beforeinstallprompt', on); return () => removeEventListener('beforeinstallprompt', on); }, []);
-  if (!ev) return null;
-  return <button type="button" className="ghost-btn" data-testid="install-app" onClick={() => ev.prompt()}>أضف إلى الشاشة الرئيسية</button>;
+  if (!ev || hide) return null;
+  return <div className="install-bar" data-testid="install-app">
+    <span>أضف المتجر إلى الشاشة الرئيسية</span>
+    <button type="button" className="ink-btn !py-1.5 text-sm" onClick={() => ev.prompt()}>أضف</button>
+    <button type="button" className="ghost-btn !py-1.5 text-sm" onClick={() => { localStorage.setItem('alcode-install-hide', '1'); setHide(true); }}>إخفاء</button>
+  </div>;
 }
 
 export function CartSmart() {

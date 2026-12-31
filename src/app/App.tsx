@@ -17,7 +17,7 @@ import { About, Contact, Privacy, Terms, Help, Shipping, Returns } from './pages
 import { AuthorsIndex, AuthorCatalog } from './pages/Authors';
 import { CollectionsPage, PageFade } from './wave2';
 import { AskPage, Assistant, Moderate, Picker } from './assistant';
-import { ComparePage, GiftPage, IndexPage, LibraryPage, MapPage, NewsPage, ReadSample, ReaderTools, TrackPage } from './wave4';
+import { ComparePage, GiftPage, IndexPage, InstallPrompt, LibraryPage, MapPage, NewsPage, ReadSample, TrackPage } from './wave4';
 import { ClubPage, ClubTerms } from './loyalty';
 import { LayoutGroup } from 'motion/react';
 const SITE = 'متجر الكود للكتب';
@@ -72,7 +72,7 @@ export default function App() {
     <a href="#main" className="skip">تخطَّ إلى المحتوى</a>
     <ScrollFilament />
     <Header path={path} />
-    <ReaderTools />
+    <InstallPrompt />
     <LayoutGroup><PageFade path={path} first={first.current}>{route(path)}</PageFade></LayoutGroup>
     <Footer />
     <BackToTop />

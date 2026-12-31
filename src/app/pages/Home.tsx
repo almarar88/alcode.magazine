@@ -33,7 +33,14 @@ export default function Home() {
     <BecauseYouViewed />
     <PickedForYou />
     <div className="home-block mx-auto max-w-[1320px] px-4 sm:px-6"><RecentRow /></div>
-    <section className="home-block mx-auto max-w-[1320px] px-4 sm:px-6"><Link to="pick/" className="ink-btn">اختر لي كتابًا</Link> <Link to="ask/" className="ghost-btn">اسأل مساعد الكود</Link></section>
+    <section className="home-block mx-auto flex max-w-[1320px] flex-wrap gap-2 px-4 sm:px-6" aria-label="أدوات المتجر">
+      <Link to="pick/" className="ink-btn">اختر لي كتابًا</Link>
+      <Link to="ask/" className="ghost-btn">اسأل مساعد الكود</Link>
+      <Link to="gift/" className="ghost-btn">اختيار هدية</Link>
+      <Link to="compare/" className="ghost-btn">مقارنة الكتب</Link>
+      <Link to="map/" className="ghost-btn">خريطة الأماكن</Link>
+      <Link to="club/" className="ghost-btn">نادي قرّاء الكود</Link>
+    </section>
     <Newsletter />
     <HouseClose />
     <FollowCTA />

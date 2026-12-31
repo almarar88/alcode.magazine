@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Heart, Menu, Search, ShoppingCart, X, ExternalLink , Mail } from 'lucide-react';
 import { ThemeSwitch, type Theme } from '@/registry/components/theme-switch/theme-switch';
+import { ReaderMenu } from './wave4';
 import { Link } from './router';
 import { collections, SHOP } from './data';
 import { waMe, WHATSAPP } from './config';
@@ -47,6 +48,7 @@ export function CartBadge({ open, toggle }: { open?: boolean; toggle?: () => voi
   </Link>;
 }
 const NAV = [{ to: '', label: 'الرئيسية' }, { to: 'books/', label: 'كل الكتب' }, { to: 'collections/', label: 'التصنيفات' }, { to: 'authors/', label: 'المؤلفون' }, { to: 'about/', label: 'عن الدار' }, { to: 'faq/', label: 'الأسئلة' }];
+const TOOLS = [{ to: 'gift/', label: 'اختيار هدية' }, { to: 'compare/', label: 'مقارنة الكتب' }, { to: 'map/', label: 'خريطة الأماكن' }, { to: 'library/', label: 'مكتبتي' }, { to: 'track/', label: 'تتبّع الطلب' }, { to: 'club/', label: 'نادي قرّاء الكود' }, { to: 'news/', label: 'الأخبار' }, { to: 'index/', label: 'فهرس العناوين' }, { to: 'ask/', label: 'مساعد الكود' }, { to: 'pick/', label: 'اختر لي كتابًا' }];
 
 export function Header({ path }: { path: string }) {
   const [theme, setTheme] = useTheme();
@@ -61,6 +63,7 @@ export function Header({ path }: { path: string }) {
         <Link to="books/" aria-label="ابحث في الكتب (اختصار: /)" aria-keyshortcuts="/" aria-expanded={sOpen} aria-controls="hsearch" onClick={e => { e.preventDefault(); setS(v => !v); setC(false); }} className="tool-btn"><Search size={20} /></Link>
         <WishLink />
         <CartBadge open={cOpen} toggle={() => { setC(v => !v); setS(false); }} />
+        <ReaderMenu />
         <ThemeSwitch theme={theme} iconOnly variant="eclipse" label={theme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن'} onThemeChange={t => setTheme(t)} />
         <SocialLinks className="hidden lg:flex" />
         <button type="button" className="tool-btn xl:hidden" aria-expanded={open} aria-controls="mnav" aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} onClick={() => setOpen(o => !o)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
@@ -76,6 +79,8 @@ export function Header({ path }: { path: string }) {
     {open && <nav id="mnav" aria-label="القائمة" className="border-t border-[var(--border)] bg-[var(--background)] xl:hidden">
       <ul className="mx-auto grid max-w-[1320px] gap-1 px-4 py-4 sm:grid-cols-2 sm:px-6">
         {NAV.map(n => <li key={n.to}><Link to={n.to} aria-current={cur(n.to) ? 'page' : undefined} className="flex items-center justify-between rounded-xl px-3 py-3 text-lg font-bold hover:bg-[var(--accent-subtle)]">{n.label}<span aria-hidden="true" className="nav-diamond" /></Link></li>)}
+        {TOOLS.map(n => <li key={n.to}><Link to={n.to} className="flex items-center justify-between rounded-xl px-3 py-3 font-bold hover:bg-[var(--accent-subtle)]">{n.label}</Link></li>)}
+        <li className="px-3 pt-2 sm:col-span-2"><ReaderMenu inline /></li>
         <li className="flex items-center justify-between gap-3 px-3 pt-2 sm:col-span-2"><SocialLinks /></li>
       </ul>
     </nav>}
@@ -99,7 +104,7 @@ export function Footer() {
         </div>
         <div><h2 className="text-base text-[#f6efe1]">التصنيفات</h2><ul className="mt-3 space-y-1.5"><L to="books/">كل الكتب</L>{collections.map(c => <L key={c.handle} to={`collection/${c.handle}/`}>{c.title}</L>)}</ul></div>
         <div><h2 className="text-base text-[#f6efe1]">المتجر</h2><ul className="mt-3 space-y-1.5">
-          <L to="ask/">مساعد الكود</L><L to="pick/">اختر لي كتابًا</L><L to="gift/">اختيار هدية</L><L to="compare/">مقارنة الكتب</L><L to="map/">خريطة الأماكن</L><L to="library/">مكتبتي</L><L to="club/">نادي قرّاء الكود</L><L to="news/">الأخبار</L><L to="index/">فهرس العناوين</L><L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
+          <L to="ask/">مساعد الكود</L><L to="pick/">اختر لي كتابًا</L><L to="gift/">اختيار هدية</L><L to="compare/">مقارنة الكتب</L><L to="map/">خريطة الأماكن</L><L to="library/">مكتبتي</L><L to="track/">تتبّع الطلب</L><L to="club/">نادي قرّاء الكود</L><L to="news/">الأخبار</L><L to="index/">فهرس العناوين</L><L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
           <li><a href={SHOP} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#e0d4bb] hover:text-[#e2b866]"><span className="ulink">متجر الكود الرسمي</span><ExternalLink size={14} aria-hidden="true" /></a></li>
         </ul></div>
       </div>

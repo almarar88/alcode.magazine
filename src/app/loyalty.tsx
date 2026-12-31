@@ -5,6 +5,7 @@ import { QtyFlow } from './price';
 import { fmtPrice } from './data';
 
 const token = () => localStorage.getItem('alcode-club') || '';
+const latn = (n: number) => Number(n || 0).toLocaleString('en-US');
 async function club(path: string, body?: unknown) {
   const res = await fetch(API + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', ...(token() ? { Authorization: `Bearer ${token()}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
@@ -33,7 +34,7 @@ export function ClubPage() {
   const load = () => club('/loyalty/me').then(setMe).catch(() => setMe(null));
   useEffect(() => { if (token()) load(); }, []);
   const share = me ? `${location.origin}/club/?ref=${me.referral}` : '';
-  return <main id="main" className="mx-auto max-w-[920px] px-4 py-8" data-testid="club">
+  return <main id="main" className="mx-auto max-w-[920px] px-4 py-8 pb-28" data-testid="club">
     <h1 className="display">نادي قرّاء الكود</h1>
     <p className="mt-2 leading-8">نقاط على سعر الكتب المدفوعة فقط. الشحن ثابت 25 د.إ. ولا تُستبدل النقاط به.</p>
     {!me && <form className="pick-block mt-4 grid gap-3" onSubmit={async e => {
@@ -56,12 +57,15 @@ export function ClubPage() {
     </form>}
     {msg && <p className="mt-3">{msg}</p>}
     {me && <div className="mt-5 grid gap-4">
-      <section className="ai-block">
-        <p>الرصيد</p>
-        <p className="text-4xl font-bold"><QtyFlow value={me.points} /></p>
-        <p>معلّق: {me.pending} · المستوى: {me.tier?.name}</p>
+      <section className={`tier-card tier-${me.tier?.id || 'bronze'}`} data-testid="tier-card">
+        <p className="tier-kicker">نادي قرّاء الكود</p>
+        <h2 className="display text-3xl">المستوى {me.tier?.name}</h2>
+        <p className="mt-3 text-sm">الرصيد</p>
+        <p className="text-5xl font-bold"><QtyFlow value={Number(me.points) || 0} /></p>
+        <p className="mt-2">معلّق: {latn(me.pending)} نقطة</p>
         <div className="ship-bar mt-3" role="progressbar" aria-valuemin={0} aria-valuemax={me.tier?.next || me.year_spend || 1} aria-valuenow={me.year_spend} aria-label="التقدم للمستوى التالي"><span style={{ width: `${Math.min(100, (me.year_spend / (me.tier?.next || me.year_spend || 1)) * 100)}%` }} /></div>
-        <p className="mt-2 text-sm">إنفاق السنة: {fmtPrice(me.year_spend)}</p>
+        <p className="mt-2">{me.tier?.next ? `باقي ${fmtPrice(Math.max(0, me.tier.next - me.year_spend))} للمستوى ${me.tier.id === 'bronze' ? 'الفضي' : 'الذهبي'}` : 'أنت في أعلى مستوى.'}</p>
+        <p className="mt-1 text-sm">إنفاق السنة: {fmtPrice(me.year_spend)}</p>
         <button type="button" className="ghost-btn mt-3" onClick={async () => { try { await club('/loyalty/birthday', {}); await load(); setMsg('أُضيفت مكافأة شهر الميلاد.'); } catch { setMsg('مكافأة الميلاد متاحة في شهر ميلادك مرة واحدة في السنة.'); } }}>مكافأة شهر الميلاد</button>
       </section>
       <section className="ai-block">
@@ -78,7 +82,7 @@ export function ClubPage() {
       </section>
       <section className="ai-block">
         <h2 className="sec text-xl">السجل</h2>
-        <ul className="mt-2 grid gap-2">{(me.ledger || []).map((r: any, i: number) => <li key={i}>{r.reason || r.kind} · {r.points} · {r.status}</li>)}</ul>
+        <ul className="mt-2 grid gap-2">{(me.ledger || []).map((r: any, i: number) => <li key={i}>{r.reason || r.kind} · {latn(r.points)} · {r.status}</li>)}</ul>
       </section>
       <p><Link to="club/terms/" className="font-semibold text-[var(--accent)] underline">كيف يعمل النادي والشروط</Link></p>
     </div>}
