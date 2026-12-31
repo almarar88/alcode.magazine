@@ -6,6 +6,7 @@ import { collections, SHOP } from './data';
 import { waMe, WHATSAPP } from './config';
 import { LogoMark } from './art';
 import { useCart, useWishlist } from './store';
+import { QtyFlow } from './price';
 import { HeaderSearch, MiniCart } from './extras';
 import { useSlashSearch } from './extras2';
 
@@ -35,17 +36,17 @@ export function WishLink() {
   const { list } = useWishlist();
   return <Link to="wishlist/" aria-label={list.length ? `قائمة الأمنيات، ${list.length}` : 'قائمة الأمنيات'} className="tool-btn relative">
     <Heart size={20} />
-    {list.length > 0 && <span aria-hidden="true" className="wish-badge">{list.length}</span>}
+    {list.length > 0 && <span aria-hidden="true" className="wish-badge"><QtyFlow value={list.length} /></span>}
   </Link>;
 }
 export function CartBadge({ open, toggle }: { open?: boolean; toggle?: () => void }) {
   const { count } = useCart();
   return <Link to="cart/" data-cart-target onClick={e => { if (toggle) { e.preventDefault(); toggle(); } }} aria-expanded={toggle ? open : undefined} aria-controls={toggle ? 'minicart' : undefined} className="tool-btn relative" aria-label={count ? `سلة التسوق، ${count} ${count === 1 ? 'كتاب' : 'كتب'}` : 'سلة التسوق'}>
     <ShoppingCart size={20} />
-    {count > 0 && <span aria-hidden="true" className="absolute -top-1 -end-1 grid min-w-5 h-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[.72rem] font-bold text-[#1b1208]">{count}</span>}
+    {count > 0 && <span aria-hidden="true" className="absolute -top-1 -end-1 grid min-w-5 h-5 place-items-center rounded-full bg-[var(--accent)] px-1 text-[.72rem] font-bold text-[#1b1208]"><QtyFlow value={count} /></span>}
   </Link>;
 }
-const NAV = [{ to: '', label: 'الرئيسية' }, { to: 'books/', label: 'كل الكتب' }, { to: 't/', label: 'مجموعات مختارة' }, { to: 'authors/', label: 'المؤلفون' }, { to: 'about/', label: 'عن الدار' }, { to: 'help/', label: 'الشحن والأسئلة' }];
+const NAV = [{ to: '', label: 'الرئيسية' }, { to: 'books/', label: 'كل الكتب' }, { to: 'collections/', label: 'التصنيفات' }, { to: 'authors/', label: 'المؤلفون' }, { to: 'about/', label: 'عن الدار' }, { to: 'faq/', label: 'الأسئلة' }];
 
 export function Header({ path }: { path: string }) {
   const [theme, setTheme] = useTheme();
@@ -98,7 +99,7 @@ export function Footer() {
         </div>
         <div><h2 className="text-base text-[#f6efe1]">التصنيفات</h2><ul className="mt-3 space-y-1.5"><L to="books/">كل الكتب</L>{collections.map(c => <L key={c.handle} to={`collection/${c.handle}/`}>{c.title}</L>)}</ul></div>
         <div><h2 className="text-base text-[#f6efe1]">المتجر</h2><ul className="mt-3 space-y-1.5">
-          <L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="help/">الشحن والأسئلة الشائعة</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
+          <L to="cart/">سلة التسوق</L><L to="wishlist/">قائمة الأمنيات</L><L to="collections/">التصنيفات</L><L to="t/">مجموعات مختارة</L><L to="authors/">المؤلفون</L><L to="author/">عن المؤلف</L><L to="about/">عن الدار</L><L to="shipping/">الشحن</L><L to="returns/">الاسترجاع</L><L to="contact/">تواصل معنا</L><L to="faq/">الأسئلة الشائعة</L><L to="help/">الشحن والدفع</L><L to="privacy/">سياسة الخصوصية</L><L to="terms/">شروط الاستخدام</L>
           <li><a href={SHOP} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#e0d4bb] hover:text-[#e2b866]"><span className="ulink">متجر الكود الرسمي</span><ExternalLink size={14} aria-hidden="true" /></a></li>
         </ul></div>
       </div>

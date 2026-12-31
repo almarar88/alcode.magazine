@@ -3,16 +3,18 @@ import { SocialLinks } from '../chrome';
 import { books, collections, SHOP } from '../data';
 import { PageHead } from '../ui';
 import { EMAIL } from '../config';
-import { ChevronDown, Mail, Truck, Wallet, ShieldCheck, StickyNote, ShoppingCart, RotateCcw } from 'lucide-react';
+import { Mail, Truck, Wallet, ShieldCheck, StickyNote, ShoppingCart, RotateCcw } from 'lucide-react';
 import { waMe, WHATSAPP } from '../config';
 const Wrap = ({ t, d, children }: any) => <main id="main"><PageHead title={t} desc={d} /><div className="essay mx-auto px-4 pt-10 sm:px-6"><div className="desc-ar">{children}</div></div></main>;
 const UPDATED = '21 أكتوبر 2026';
 const A = ({ href, children }: any) => <a href={href} target="_blank" rel="noopener" className="font-semibold text-[var(--accent)] underline underline-offset-4">{children}</a>;
 export function About() {
-  return <Wrap t="عن المتجر">
-    <p>مؤسسة الكود لنشر الكتب دار نشر متخصصة في تاريخ الخليج العربي والظفرة وأبوظبي وأدب الرحلات والشعر. هذا الموقع واجهة لتصفّح إصداراتها وشرائها. يضمّ {books.length} كتابًا في {collections.length} تصنيفات: {collections.map(c => c.title).join('، ')}.</p>
-    <p>بيانات الكتب (العناوين والمؤلفون والأوصاف والأسعار والتوفّر والصور) مأخوذة من متجر الكود الرسمي <A href={SHOP}>alcode.ae</A>. عند إتمام الشراء تنتقل سلتك إلى ذلك المتجر، وفيه يتم الدفع والشحن.</p>
-    <div className="mt-6 flex flex-wrap items-center gap-3"><SocialLinks /><Link to="books/" className="ink-btn">تصفّح الكتب</Link></div>
+  return <Wrap t="عن الدار" d="مؤسسة الكود لنشر الكتب.">
+    <p>مؤسسة الكود لنشر الكتب دار نشر متخصصة في تاريخ الخليج العربي والظفرة وأبوظبي وأدب الرحلات والشعر. هذا الموقع واجهة لتصفّح إصداراتها وشرائها. يضمّ {books.length} كتابًا في {collections.length} تصنيفات.</p>
+    <ul className="plain-list mt-4">{collections.map(c => <li key={c.handle}><span aria-hidden="true" className="mark" /><span><Link to={`collection/${c.handle}/`} className="font-semibold text-[var(--accent)]">{c.title}</Link>{c.description?.[0] ? ` — ${c.description[0]}` : ''}</span></li>)}</ul>
+    <p>المؤلف الظاهر على إصدارات المتجر هو <Link to="author/" className="font-semibold text-[var(--accent)]">علي أحمد الكندي المرر</Link>، شاعر وباحث في التاريخ والأدب والتراث المحلي.</p>
+    <p>بيانات الكتب (العناوين والمؤلفون والأوصاف والأسعار والتوفّر والصور) مأخوذة من متجر الكود الرسمي <A href={SHOP}>alcode.ae</A>. عند إتمام الشراء تنتقل سلتك إلى ذلك المتجر، وفيه يتم الدفع والشحن. رسوم الشحن ثابتة: 25 د.إ. لكل طلب، بلا ضريبة إضافية.</p>
+    <div className="mt-6 flex flex-wrap items-center gap-3"><SocialLinks /><Link to="books/" className="ink-btn">تصفّح الكتب</Link><Link to="author/" className="ghost-btn">سيرة المؤلف</Link></div>
   </Wrap>;
 }
 export const MailLink = ({ className = '' }: { className?: string }) => <a href={`mailto:${EMAIL}`} dir="ltr" className={`font-semibold text-[var(--accent)] underline underline-offset-4 ${className}`}>{EMAIL}</a>;
@@ -30,6 +32,11 @@ export function Contact() {
     </section>
     <p>ويمكنك أيضًا التواصل عبر حساباتنا على إنستغرام وتيك توك.</p>
     <div className="mt-4"><SocialLinks /></div>
+    <section aria-labelledby="order-h" className="not-prose mt-6 border border-[var(--border)] bg-[var(--card)] p-6">
+      <h2 id="order-h" className="sec text-[var(--text-primary)]">مساعدة في الطلب</h2>
+      <p className="mt-2">اختر الكتاب، أضفه إلى السلة، ثم أتمم الدفع على متجر الكود الرسمي. الشحن 25 د.إ. ثابتة، بلا ضريبة. إن احتجت مساعدة في طلب قائم راسلنا بالبريد أو واتساب أعلاه.</p>
+      <div className="mt-4 flex flex-wrap gap-3"><Link to="cart/" className="ghost-btn">سلة التسوق</Link><Link to="shipping/" className="ghost-btn">الشحن</Link><Link to="faq/" className="ink-btn">الأسئلة الشائعة</Link></div>
+    </section>
     <p className="mt-6">لأسئلة الشحن والدفع راجع <Link to="help/" className="font-semibold text-[var(--accent)] underline underline-offset-4">صفحة الشحن والأسئلة الشائعة</Link>.</p>
   </Wrap>;
 }
@@ -45,9 +52,9 @@ const FAQ: [any, string, any][] = [
 export function Help() {
   return <Wrap t="الشحن والدفع والأسئلة الشائعة" d="كل ما تحتاج معرفته قبل الطلب.">
     <p>للاستفسار عن طلبك: واتساب <a href={waMe('مرحباً، أستفسر عن طلب من متجر الكود للكتب.')} target="_blank" rel="noopener" dir="ltr" className="font-semibold text-[var(--accent)] underline underline-offset-4">+{WHATSAPP}</a> أو البريد <MailLink />.</p>
-    <div data-testid="faq" className="not-prose grid gap-3">{FAQ.map(([I, q, a], k) => <details key={k} className="faq group rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4" open={k < 3}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 text-lg font-bold text-[var(--text-primary)]"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent)]"><I size={20} aria-hidden="true" /></span><span className="min-w-0 flex-1">{q}</span><ChevronDown size={20} aria-hidden="true" className="faq-chev ms-auto shrink-0 text-[var(--text-muted)]" /></summary>
-      <p className="mt-3 leading-8 text-[var(--text-secondary)]">{a}</p></details>)}</div>
+    <div data-testid="faq" className="not-prose faq-open">{FAQ.map(([I, q, a]) => <article key={q}>
+      <h2 className="flex items-center gap-3 text-lg font-bold text-[var(--text-primary)]"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent)]"><I size={20} aria-hidden="true" /></span><span>{q}</span></h2>
+      <p className="mt-3 leading-8 text-[var(--text-secondary)]">{a}</p></article>)}</div>
   </Wrap>;
 }
 export function Privacy() {

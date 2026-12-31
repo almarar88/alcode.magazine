@@ -10,13 +10,15 @@ import { Price } from '../price';
 import { Cover, AddButton, WishButton, Availability, Grid } from '../ui';
 import { type Book } from '../data';
 import { Specs, TrustStrip, AuthorBlock, InsideBook, SameCollection } from '../extras3';
+import { QuickFacts } from '../wave2';
+import { motion, useReducedMotion } from 'motion/react';
 
 function Zoom({ b, i }: { b: Book; i: number }) {
-  const im = b.images[i] as any; const [on, setOn] = useState(false); const [o, setO] = useState('50% 50%');
+  const im = b.images[i] as any; const [on, setOn] = useState(false); const [o, setO] = useState('50% 50%'); const rm = useReducedMotion();
   const pos = (e: React.PointerEvent<HTMLButtonElement>) => { const r = e.currentTarget.getBoundingClientRect(); setO(`${((e.clientX - r.left) / r.width * 100).toFixed(1)}% ${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`); };
   return <button type="button" aria-pressed={on} aria-label={on ? 'تصغير صورة الغلاف' : 'تكبير صورة الغلاف'} onClick={e => { pos(e as any); setOn(x => !x); }} onPointerMove={e => on && pos(e)} onPointerLeave={() => setOn(false)}
     className={`cover-plate zoom ${on ? 'on' : ''}`}>
-    <span className="cover-mat"><img src={asset(im.src)} alt={im.alt || b.title} width={im.w} height={im.h} fetchPriority="high" style={{ transformOrigin: o }} className="book-img" /></span>
+    <motion.span layoutId={rm ? undefined : `cover-${b.handle}`} className="cover-mat"><img src={asset(im.src)} alt={im.alt || b.title} width={im.w} height={im.h} sizes="(min-width: 1024px) 420px, 92vw" fetchPriority="high" style={{ transformOrigin: o }} className="book-img" /></motion.span>
     <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-[var(--card)] px-2.5 py-1 text-sm font-semibold text-[var(--text-secondary)] shadow"><ZoomIn size={15} aria-hidden="true" />{on ? 'اضغط للتصغير' : 'اضغط للتكبير'}</span>
   </button>;
 }
@@ -43,6 +45,7 @@ export default function BookPage({ handle }: { handle: string }) {
         <h1 className="display book-title">{b.title}</h1>
         <p className="mt-3 text-lg text-[var(--text-secondary)]"><Link to="author/" className="hover:text-[var(--accent)]">{b.author}</Link></p>
         <div className="price-plate"><span className="price-lg"><Price value={b.price} /></span><span className="font-semibold text-[var(--text-secondary)]">+ شحن 25 د.إ.</span>{v.compare && Number(v.compare) > b.price && <s className="text-[var(--text-muted)]">{fmtPrice(v.compare)}</s>}<SaveBadge price={b.price} compare={v.compare} /><Availability b={b} /></div>
+        <QuickFacts b={b} />
         <BuyRow b={b} />
         <div className="mt-3 flex flex-wrap gap-3">{!b.available && <AddButton b={b} />}<WishButton b={b} /><a className="ghost-btn" data-testid="ask-wa" target="_blank" rel="noopener" href={waMe(`مرحباً، أستفسر عن كتاب: ${b.title}`)}>اسأل المتجر على واتساب</a></div>
         <ShareButtons b={b} />

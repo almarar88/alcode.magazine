@@ -12,7 +12,7 @@ export default defineConfig({
       start_url: '/', scope: '/', display: 'standalone', background_color: '#f6efe1', theme_color: '#1b1712',
       icons: [{ src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/brand/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
-      globPatterns: ['_app/**/*.{js,css}', 'fonts/**/*.woff2', 'favicon.svg', 'brand/*.{svg,png}'], maximumFileSizeToCacheInBytes: 4_000_000,
+      globPatterns: ['_app/**/*.{js,css}', 'fonts/**/*.woff2', 'favicon.svg', 'brand/*.{svg,png}', 'offline.html'], maximumFileSizeToCacheInBytes: 4_000_000,
       navigateFallback: null, cleanupOutdatedCaches: true,
       navigationPreload: false,
       runtimeCaching: [

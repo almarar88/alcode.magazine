@@ -40,13 +40,13 @@ export function SampleViewer({ b }: { b: Book }) {
         <div className="flex items-center justify-between gap-3 p-3 text-[#f6efe1]"><p className="clamp-1 font-semibold">{b.title}</p>
           <button type="button" autoFocus onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="إغلاق"><X size={20} aria-hidden="true" /></button></div>
         <figure className="relative grid flex-1 place-items-center overflow-hidden px-12">
-          <img key={p.src} src={asset(p.src)} alt={p.caption} width={p.w} height={p.h} className="sample-img max-h-[72vh] max-w-full rounded-lg object-contain shadow-2xl" />
+          <img key={p.src} src={asset(p.src)} alt={p.caption} width={p.w} height={p.h} className="sample-img max-h-[82vh] max-w-full rounded-lg object-contain shadow-2xl" />
           <figcaption className="mt-3 text-center text-[#efe5cf]">{p.caption} · {k + 1} / {pages.length}</figcaption>
           <button type="button" onClick={() => go(-1)} aria-label="السابق" className="sample-nav right-2"><ChevronRight size={26} aria-hidden="true" /></button>
           <button type="button" onClick={() => go(1)} aria-label="التالي" className="sample-nav left-2"><ChevronLeft size={26} aria-hidden="true" /></button>
         </figure>
         <ul className="flex gap-2 overflow-x-auto p-3">{pages.map((q, i) => <li key={q.src} className="shrink-0"><button type="button" onClick={() => setK(i)} aria-label={`صورة ${i + 1}`} aria-current={i === k || undefined}
-          className={`block h-16 w-14 overflow-hidden rounded-md border-2 ${i === k ? 'border-[#e2b866]' : 'border-transparent opacity-60'}`}><img src={asset(q.src.replace('.webp', q.src.startsWith('inside/') ? '-sm.webp' : '-sm.webp'))} alt="" className="h-full w-full object-cover" loading="lazy" /></button></li>)}</ul>
+          className={`block h-16 w-14 overflow-hidden rounded-md border-2 ${i === k ? 'border-[#e2b866]' : 'border-transparent opacity-60'}`}><img src={asset(q.src.replace('.webp', '-sm.webp'))} alt="" className="h-full w-full object-contain" loading="lazy" /></button></li>)}</ul>
       </div>}
     </dialog>
   </>;

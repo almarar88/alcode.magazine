@@ -4,6 +4,7 @@ import { books, collections, newest, byHandle, asset, type Book } from './data';
 import { Cover } from './ui';
 import { Price } from './price';
 import { LogoMark } from './art';
+import { HeroReveal, Magnetic, useArchiveReveal } from './wave2';
 
 type Inside = { src: string; sm: string; md?: string; w: number; h: number; caption: string; handle: string };
 const inside = (data as { inside: Inside[] }).inside;
@@ -24,18 +25,18 @@ export function HouseHero() {
       <div className="house-hero-in">
         <div className="house-hero-copy">
           <p className="house-kicker"><LogoMark className="house-mark" />مؤسسة الكود لنشر الكتب</p>
-          <h1 id="house-hero-h" className="house-title">ذاكرة الخليج<br /><span>بين دفّتين</span></h1>
+          <h1 id="house-hero-h" className="house-title"><HeroReveal>ذاكرة الخليج</HeroReveal><br /><HeroReveal delay={0.08}><span>بين دفّتين</span></HeroReveal></h1>
           <p className="house-lead">{books.length} كتابًا في تاريخ الخليج العربي والظفرة وأبوظبي وأدب الرحلات والشعر. الأغلفة كما طُبعت، والأسعار من المتجر الرسمي.</p>
           <div className="house-cta">
-            <Link to="books/" className="v3-btn">تصفّح كل الكتب</Link>
-            <Link to="t/" className="v3-btn-ghost">مجموعات مختارة</Link>
-            <Link to="shipping/" className="v3-btn-ghost">الشحن 25 د.إ.</Link>
+            <Magnetic><Link to="books/" className="v3-btn">تصفّح كل الكتب</Link></Magnetic>
+            <Magnetic><Link to="collections/" className="v3-btn-ghost">التصنيفات</Link></Magnetic>
+            <Magnetic><Link to="shipping/" className="v3-btn-ghost">الشحن 25 د.إ.</Link></Magnetic>
           </div>
         </div>
         {lead && (
           <figure className="house-lead-book">
             <Link to={`book/${lead.handle}/`} className="house-lead-cover" aria-label={`${lead.title} — أحدث إصدار`}>
-              <Cover b={lead} size="lg" eager />
+              <Cover b={lead} size="lg" eager morph />
             </Link>
             <figcaption>
               <span className="house-flag">أحدث إصدار</span>
@@ -125,6 +126,7 @@ export function CollectionIndex() {
 
 /** Interior photographs and documents, captioned, each linking to its book. */
 export function ArchiveGrid() {
+  useArchiveReveal();
   return (
     <section aria-labelledby="inside-h" className="house-archive">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">

@@ -7,6 +7,7 @@ import { HowToOrder } from '../extras5';
 import { OtherThemes, Sadu } from '../extras6';
 import { FollowCTA } from '../extras7';
 import { HouseHero, NewestShelf, CollectionIndex, ArchiveGrid, HouseClose } from '../house';
+import { PickedForYou } from '../wave2';
 
 export default function Home() {
   const fe = featured.map(byHandle).filter(Boolean) as Book[];
@@ -26,6 +27,7 @@ export default function Home() {
       <SecHead id="fe" title="مختارات المتجر" to="books/" more="كل الكتب" />
       <div className="mt-4"><Carousel items={pick} label="مختارات المتجر" /></div>
     </section>}
+    <PickedForYou />
     <div className="home-block mx-auto max-w-[1320px] px-4 sm:px-6"><RecentRow /></div>
     <HouseClose />
     <FollowCTA />

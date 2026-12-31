@@ -4,6 +4,7 @@
 @import "tailwindcss" source(none);
 @import "./registry/foundation.css" layer(base);
 @import "./app/house.css";
+@import "./app/wave2.css";
 @source "./app";
 @source "./vendor/easyui/ui.tsx";
 @source "./registry/default/{callout,steps,quote,graph-frame}";
@@ -541,8 +542,9 @@ h1.display::after, h2.sec::after {
 .essay .desc-ar > p:first-of-type { font-family: "Aref Ruqaa", serif; font-size: 1.35rem; line-height: 2.05; color: var(--text-primary); }
 .buy-bar { border-top: 2px solid var(--accent); box-shadow: 0 -14px 30px -20px rgb(0 0 0 / .4); }
 @media (max-width: 340px) {
-  .buy-bar-inner { flex-wrap: wrap; }
-  .buy-bar-inner > .min-w-0 { flex: 1 1 100%; }
+  .buy-bar-inner { flex-wrap: nowrap; }
+  .buy-bar-inner > .min-w-0 { flex: 1 1 auto; min-width: 0; }
+  .buy-bar .qty-wrap { display: none; }
 }
 .bnav { background: var(--background); backdrop-filter: none; border-top: 2px solid var(--accent); }
 #hsearch { border-bottom: 2px solid var(--accent); }

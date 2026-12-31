@@ -28,18 +28,20 @@ function useTilt<T extends HTMLElement>() {
 }
 
 /** Every cover sits in the same paper plate: full image, contained, never cropped. */
-export function Cover({ b, i = 0, size = 'sm', eager = false, className = '', float = false }: { b: Book; i?: number; size?: 'sm' | 'lg'; eager?: boolean; className?: string; float?: boolean }) {
-  const im = imgOf(b, i); const tilt = useTilt<HTMLDivElement>(); const [loaded, setLoaded] = useState(true); const ir = useRef<HTMLImageElement>(null);
+export function Cover({ b, i = 0, size = 'sm', eager = false, className = '', float = false, morph = false }: { b: Book; i?: number; size?: 'sm' | 'lg'; eager?: boolean; className?: string; float?: boolean; morph?: boolean }) {
+  const im = imgOf(b, i); const tilt = useTilt<HTMLDivElement>(); const [loaded, setLoaded] = useState(true); const ir = useRef<HTMLImageElement>(null); const rm = useReducedMotion();
   useEffect(() => { const el = ir.current; if (el && !el.complete) setLoaded(false); }, [b.handle, i, size]);
   if (!im) return <div className={`cover-plate ${className}`} />;
   const src = size === 'sm' ? im.sm : im.src;
-  const plain = Boolean((im as { plain?: boolean }).plain);
-  return <div ref={tilt} className={`cover-plate tilt ${size === 'lg' ? 'cover-plate-lg' : ''} ${className}`}>
+  const sizes = size === 'lg' ? '(min-width: 960px) 320px, 78vw' : '(min-width: 1024px) 220px, 46vw';
+  const plate = <div ref={tilt} className={`cover-plate tilt ${size === 'lg' ? 'cover-plate-lg' : ''} ${className}`}>
     <div className={`tilt-in cover-mat ${float ? 'float' : ''}`} style={float ? { animationDelay: `${(b.handle.length % 7) * -.6}s` } : undefined}>
       {!loaded && <span className="skel cover-skel" aria-hidden="true" />}
-      <img ref={ir} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} src={asset(src)} alt={im.alt || b.title} width={im.w} height={im.h} loading={eager ? 'eager' : 'lazy'} decoding="async" className="book-img" />
+      <img ref={ir} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} src={asset(src)} alt={im.alt || b.title} width={im.w} height={im.h} sizes={sizes} loading={eager ? 'eager' : 'lazy'} decoding="async" className="book-img" />
     </div>
   </div>;
+  if (!morph || rm) return plate;
+  return <motion.div layoutId={`cover-${b.handle}`} className="cover-morph" transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}>{plate}</motion.div>;
 }
 export function Availability({ b }: { b: Book }) {
   return b.available ? <span className="chip avail-ok">متوفر</span> : <span className="chip avail-no">نفد من المخزون</span>;
@@ -77,7 +79,7 @@ function useReveal<T extends HTMLElement>() {
 export function BookCard({ b, eager = false, list = false, onQuick, quickOpen = false }: { b: Book; eager?: boolean; list?: boolean; onQuick?: () => void; quickOpen?: boolean }) {
   return <article className={`book-card group relative h-full ${list ? 'grid grid-cols-[96px_1fr] items-center gap-4 sm:grid-cols-[120px_1fr_auto]' : 'flex flex-col'}`}>
     <div className="relative">
-      <Link to={`book/${b.handle}/`} className="block" aria-label={b.title} tabIndex={-1}><Cover b={b} eager={eager} /></Link>
+      <Link to={`book/${b.handle}/`} className="block" aria-label={b.title} tabIndex={-1}><Cover b={b} eager={eager} morph /></Link>
       {!list && <div className="quick mt-2 flex justify-center gap-2">
         <AddButton b={b} icon /><WishButton b={b} compact />
         {onQuick && <button type="button" onClick={onQuick} aria-expanded={quickOpen} aria-label={`نظرة سريعة على «${b.title}»`} className="tool-btn quick-btn"><Eye size={18} aria-hidden="true" /></button>}

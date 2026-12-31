@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ShoppingCart, X, Lock, Minus, Plus, Trash2, Share2, Link2, Check } from 'lucide-react';
 import { Link, navigate } from './router';
-import { books, byHandle, fmtPrice, permalink, asset, type Book } from './data';
+import { byHandle, fmtPrice, permalink, asset, collections, authors, type Book } from './data';
 import { useCart, useStored, MAXQ } from './store';
-import { smartSearch } from './search';
+import { smartSearch, normAr } from './search';
 import { cssEase, easeEnter } from './motion';
 
 export const SHIPPING = 25;
@@ -17,6 +17,9 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
   const [q, setQ] = useState(''); const [k, setK] = useState(0); const inp = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) inp.current?.focus(); }, [open]);
   const res = useMemo(() => q.trim() ? smartSearch(q).slice(0, 6) : [], [q]);
+  const nq = normAr(q);
+  const colHits = useMemo(() => nq ? collections.filter(c => normAr(c.title).includes(nq)).slice(0, 3) : [], [nq]);
+  const authorHits = useMemo(() => nq ? authors.filter(a => normAr(a).includes(nq)).slice(0, 2) : [], [nq]);
   useEffect(() => setK(0), [q]);
   if (!open) return null;
   const go = (to: string) => { setOpen(false); setQ(''); navigate(to); };
@@ -27,16 +30,19 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
         <div className="relative flex-1"><Search size={18} aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input ref={inp} id="hq" type="search" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" role="combobox" aria-expanded={res.length > 0} aria-controls="hres" aria-activedescendant={res[k] ? `hr-${k}` : undefined}
             onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setK(x => Math.min(res.length - 1, x + 1)); } if (e.key === 'ArrowUp') { e.preventDefault(); setK(x => Math.max(0, x - 1)); } }}
-            placeholder="ابحث بالعنوان أو الموضوع… مثال: الظفرة، الكويت، ديوان" className="field-input !ps-10" /></div>
+            placeholder="ابحث بالعنوان أو المؤلف أو التصنيف… مثال: الظفرة، الكويت، ديوان" className="field-input !ps-10" /></div>
         <button type="button" onClick={() => setOpen(false)} className="tool-btn quick-btn" aria-label="إغلاق البحث"><X size={18} aria-hidden="true" /></button>
       </form>
       {q.trim() && <div className="mt-3">
+        {authorHits.length > 0 && <div className="search-group"><h3>المؤلفون</h3><ul>{authorHits.map(a => <li key={a}><Link to="author/" onClick={() => setOpen(false)} className="block rounded-xl p-2 font-semibold hover:bg-[var(--accent-subtle)]">{a}</Link></li>)}</ul></div>}
+        {colHits.length > 0 && <div className="search-group"><h3>التصنيفات</h3><ul>{colHits.map(c => <li key={c.handle}><Link to={`collection/${c.handle}/`} onClick={() => setOpen(false)} className="block rounded-xl p-2 font-semibold hover:bg-[var(--accent-subtle)]">{c.title}</Link></li>)}</ul></div>}
+        <div className="search-group"><h3>الكتب</h3>
         <ul id="hres" role="listbox" aria-label="نتائج البحث" className="grid gap-1">{res.map((b, i) => <li key={b.handle} id={`hr-${i}`} role="option" aria-selected={i === k}>
           <Link to={`book/${b.handle}/`} onClick={() => { setOpen(false); setQ(''); }} onMouseEnter={() => setK(i)} className={`flex items-center gap-3 rounded-xl p-2 ${i === k ? 'bg-[var(--accent-subtle)]' : ''}`}>
             <span className="cover-plate cover-mini"><span className="cover-mat"><img src={thumb(b)} alt="" width={40} height={52} className="book-img" loading="lazy" /></span></span>
             <span className="flex-1"><span className="clamp-1 font-semibold">{b.title}</span><span className="text-sm text-[var(--text-muted)]">{b.author} · {fmtPrice(b.price)}{!b.available && ' · نفد'}</span></span>
-          </Link></li>)}</ul>
-        <p className="mt-2 text-sm text-[var(--text-muted)]" aria-live="polite">{res.length ? <Link to={`books/?q=${encodeURIComponent(q)}`} onClick={() => setOpen(false)} className="font-semibold text-[var(--accent)] hover:underline">عرض كل النتائج في صفحة الكتب</Link> : 'لا توجد نتائج مطابقة.'}</p>
+          </Link></li>)}</ul></div>
+        <p className="mt-2 text-sm text-[var(--text-muted)]" aria-live="polite">{res.length || colHits.length || authorHits.length ? <Link to={`books/?q=${encodeURIComponent(q)}`} onClick={() => setOpen(false)} className="font-semibold text-[var(--accent)] hover:underline">عرض كل النتائج في صفحة الكتب</Link> : 'لا توجد نتائج مطابقة.'}</p>
       </div>}
     </div>
   </div>;
