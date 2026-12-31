@@ -1,0 +1,8 @@
+.news-banner, .ai-block, .reader-tools { border: 1px solid var(--border); background: var(--card); padding: 1rem; }
+.news-banner { margin-bottom: .5rem; }
+.map-box { height: 360px; border: 1px solid var(--border); }
+.reader-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: 1rem auto; max-width: 1320px; }
+.book-prose, .assist-msg { font-size: calc(1rem * var(--read-scale, 1)); }
+[data-contrast="high"] { --text-primary: #000; --text-secondary: #111; --background: #fff; --card: #fff; --border: #000; }
+[data-theme="dark"][data-contrast="high"] { --text-primary: #fff; --text-secondary: #f4f4f4; --background: #000; --card: #000; --border: #fff; }
+.skeleton { min-height: 8rem; background: linear-gradient(90deg, var(--muted), var(--card), var(--muted)); background-size: 200% 100%; }

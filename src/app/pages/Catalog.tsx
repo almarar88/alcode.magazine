@@ -17,6 +17,7 @@ export default function Catalog({ collection }: { collection?: string }) {
   const [author, setAuthor] = useState(''); const [year, setYear] = useState(''); const [edition, setEdition] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false); const launchRef = useRef<HTMLButtonElement>(null);
   const [sem, setSem] = useState<string[]>([]); const [voice, setVoice] = useState(false);
+  const [pmin, setPmin] = useState(''); const [pmax, setPmax] = useState('');
   useEffect(() => { setVoice(speechSupported()); }, []);
   useEffect(() => { const query = q.trim(); if (query.length < 3) { setSem([]); return; } let stop = false; const t = setTimeout(() => { api('/search', { q: query }).then(d => { if (!stop) setSem((d.results || []).map((x: any) => x.handle)); }).catch(() => { if (!stop) setSem([]); }); }, 350); return () => { stop = true; clearTimeout(t); }; }, [q]);
   const closeFilters = () => { setFiltersOpen(false); requestAnimationFrame(() => launchRef.current?.focus()); };
@@ -42,7 +43,7 @@ export default function Catalog({ collection }: { collection?: string }) {
   }, [filtersOpen]);
   const items = useMemo(() => {
     const n = norm(q.trim());
-    let r: Book[] = books.filter(b => (c ? b.collections.includes(c) : !cs.length || cs.some(x => b.collections.includes(x))) && (!stock || b.available) && inPrice(b.price, price) && (!author || b.author === author) && (!year || b.published.startsWith(year)) && (!edition || b.tags.includes(edition)));
+    let r: Book[] = books.filter(b => (c ? b.collections.includes(c) : !cs.length || cs.some(x => b.collections.includes(x))) && (!stock || b.available) && inPrice(b.price, price) && (!pmin || b.price >= Number(pmin)) && (!pmax || b.price <= Number(pmax)) && (!author || b.author === author) && (!year || b.published.startsWith(year)) && (!edition || b.tags.includes(edition)));
     if (n) r = rankSearch(q, r, sem);
     const s = [...r];
     if (n && sort === 'featured') return s;
@@ -52,7 +53,7 @@ export default function Catalog({ collection }: { collection?: string }) {
     if (sort === 'price-desc') s.sort((a, b) => b.price - a.price);
     if (sort === 'title') s.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
     return s;
-  }, [q, c, cs, sort, stock, price, author, year, edition, sem]);
+  }, [q, c, cs, sort, stock, price, author, year, edition, sem, pmin, pmax]);
   const col = collections.find(x => x.handle === (collection || c));
   const nFilters = (q ? 1 : 0) + (collection ? 0 : cs.length) + (sort !== 'featured' ? 1 : 0) + (stock ? 1 : 0) + (price ? 1 : 0) + (author ? 1 : 0) + (year ? 1 : 0) + (edition ? 1 : 0);
   const sortLabel = SORTS.find(x => x.v === sort)?.l;
@@ -75,7 +76,10 @@ export default function Catalog({ collection }: { collection?: string }) {
           <div><label htmlFor="author" className="field-label">المؤلف</label><select id="author" value={author} onChange={e => setAuthor(e.target.value)} className="field-input"><option value="">كل المؤلفين</option>{authors.map(a => <option key={a} value={a}>{a}</option>)}</select></div>
           <div><label htmlFor="year" className="field-label">سنة الإضافة إلى المتجر</label><select id="year" value={year} onChange={e => setYear(e.target.value)} className="field-input"><option value="">كل السنوات</option>{storeYears.map(y => <option key={y} value={y}>{y}</option>)}</select></div>
           <div><label htmlFor="edition" className="field-label">الطبعة</label><select id="edition" value={edition} onChange={e => setEdition(e.target.value)} className="field-input"><option value="">كل الطبعات</option>{editions.map(ed => <option key={ed} value={ed}>{ed}</option>)}</select></div>
+          <div><label htmlFor="pmin" className="field-label">السعر من</label><input id="pmin" className="field-input" type="number" min={0} value={pmin} onChange={e => setPmin(e.target.value)} /></div>
+          <div><label htmlFor="pmax" className="field-label">السعر إلى</label><input id="pmax" className="field-input" type="number" min={0} value={pmax} onChange={e => setPmax(e.target.value)} /></div>
         </form>
+        <p className="mt-3"><Link to="index/" className="font-semibold text-[var(--accent)] underline">فهرس العناوين أ–ي</Link></p>
         <div role="group" aria-label="التصنيفات (يمكن اختيار أكثر من تصنيف)" className="mt-4 flex flex-wrap gap-2">{collection
           ? <><Link to="books/" className="cat-chip">كل الكتب</Link>{collections.map(x => <Link key={x.handle} to={`collection/${x.handle}/`} aria-current={x.handle === collection ? 'page' : undefined} className="cat-chip">{x.title} ({x.count})</Link>)}</>
           : <><button type="button" aria-pressed={!cs.length} onClick={() => setCs([])} className="cat-chip">الكل ({books.length})</button>{collections.map(x => { const on = cs.includes(x.handle); return <button key={x.handle} type="button" data-testid="cat-multi" aria-pressed={on} onClick={() => setCs(on ? cs.filter(y => y !== x.handle) : [...cs, x.handle])} className="cat-chip">{on && <Check size={14} aria-hidden="true" />}{x.title} ({x.count})</button>; })}<span className="self-center text-sm text-[var(--text-muted)]">يمكنك اختيار أكثر من تصنيف</span></>}</div>

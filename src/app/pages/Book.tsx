@@ -12,6 +12,8 @@ import { type Book } from '../data';
 import { Specs, TrustStrip, AuthorBlock, InsideBook, SameCollection } from '../extras3';
 import { QuickFacts } from '../wave2';
 import { Assistant, BookNotes, Reviews } from '../assistant';
+import { BookExtras } from '../wave4';
+import { PointsHint } from '../loyalty';
 import { motion, useReducedMotion } from 'motion/react';
 
 function Zoom({ b, i }: { b: Book; i: number }) {
@@ -46,6 +48,7 @@ export default function BookPage({ handle }: { handle: string }) {
         <h1 className="display book-title">{b.title}</h1>
         <p className="mt-3 text-lg text-[var(--text-secondary)]"><Link to="author/" className="hover:text-[var(--accent)]">{b.author}</Link></p>
         <div className="price-plate"><span className="price-lg"><Price value={b.price} /></span><span className="font-semibold text-[var(--text-secondary)]">+ شحن 25 د.إ.</span>{v.compare && Number(v.compare) > b.price && <s className="text-[var(--text-muted)]">{fmtPrice(v.compare)}</s>}<SaveBadge price={b.price} compare={v.compare} /><Availability b={b} /></div>
+        <PointsHint price={b.price} />
         <QuickFacts b={b} />
         <BuyRow b={b} />
         <div className="mt-3 flex flex-wrap gap-3">{!b.available && <AddButton b={b} />}<WishButton b={b} /><a className="ghost-btn" data-testid="ask-wa" target="_blank" rel="noopener" href={waMe(`مرحباً، أستفسر عن كتاب: ${b.title}`)}>اسأل المتجر على واتساب</a></div>
@@ -56,6 +59,7 @@ export default function BookPage({ handle }: { handle: string }) {
         <div className="print-only mt-4 text-sm">{`السعر ${b.price} د.إ. + شحن 25 د.إ. · ${typeof location !== 'undefined' ? location.href : ''}`}</div>
         <div className="desc-ar book-prose mt-8">{b.description.map((p, k) => <p key={k}>{p}</p>)}</div>
         <BookNotes handle={b.handle} />
+        <BookExtras b={b} />
         <Assistant handle={b.handle} inline />
         <Reviews handle={b.handle} />
         <Specs b={b} />

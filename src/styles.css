@@ -6,6 +6,7 @@
 @import "./app/house.css";
 @import "./app/wave2.css";
 @import "./app/wave3.css";
+@import "./app/wave4.css";
 @source "./app";
 @source "./vendor/easyui/ui.tsx";
 @source "./registry/default/{callout,steps,quote,graph-frame}";

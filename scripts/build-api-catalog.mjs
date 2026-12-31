@@ -16,4 +16,6 @@ const books = store.books.map(b => ({
 }));
 fs.mkdirSync(path.join(root, 'worker'), { recursive: true });
 fs.writeFileSync(path.join(root, 'worker/catalog.json'), JSON.stringify({ collections: store.collections.map(c => ({ handle: c.handle, title: c.title })), books }));
+const summaries = JSON.parse(fs.readFileSync(path.join(root, 'src/generated/summaries.json'), 'utf8'));
+fs.writeFileSync(path.join(root, 'worker/summaries.json'), JSON.stringify(summaries));
 console.log('api catalog', books.length);

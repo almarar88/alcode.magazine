@@ -3,7 +3,9 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { SITE, url } from './site.mjs'; import { INT, FLAGS } from './integrations.mjs';
 import { buildNotes } from './ai-notes.mjs';
+import { buildSummaries } from './summaries.mjs';
 const root = path.resolve(import.meta.dirname, '..');
+const news = JSON.parse(fs.readFileSync(path.join(root, 'content/news.json'), 'utf8'));
 const cat = JSON.parse(fs.readFileSync(path.join(root, 'content/catalog.json'), 'utf8'));
 // Transparent cut-outs (scripts/cutout.py) are used when present and not rejected after visual review; originals stay as fallback.
 const reject = new Set(fs.existsSync(path.join(root, 'content/cut-reject.json')) ? JSON.parse(fs.readFileSync(path.join(root, 'content/cut-reject.json'), 'utf8')) : []);
@@ -23,7 +25,9 @@ const themes = themeDefs.map(t => ({ slug: t.slug, title: t.title, desc: t.desc,
 const authors = [...new Set(books.map(b => b.author).filter(Boolean))];
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.writeFileSync(path.join(root, 'src/generated/store.json'), JSON.stringify({ shop: cat.source, books, collections, featured: cat.featured, themes, authors, inside, integrations: { analytics: INT.analytics, flags: FLAGS } }));
-fs.writeFileSync(path.join(root, 'src/generated/ai-notes.json'), JSON.stringify(buildNotes(books), null, 2));
+fs.writeFileSync(path.join(root, 'src/generated/ai-notes.json'), JSON.stringify(buildNotes(books, collections), null, 2));
+fs.writeFileSync(path.join(root, 'src/generated/summaries.json'), JSON.stringify(buildSummaries(books, collections), null, 2));
+fs.writeFileSync(path.join(root, 'src/generated/news.json'), JSON.stringify(news));
 const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: 'مؤسسة الكود لنشر الكتب', alternateName: 'Alcode Books', url: url(''), logo: url('brand/icon-512.png'), email: 'info@alcode.ae',
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer service', email: 'info@alcode.ae', telephone: '+971563244942', availableLanguage: ['ar'] }] };
 const FAQ_LD = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
@@ -65,9 +69,18 @@ export function routesList() {
     { path: 'terms/', title: 'شروط الاستخدام', desc: 'شروط استخدام موقع متجر الكود.' },
     { path: 'ask/', title: 'مساعد الكود', desc: 'مساعد يجيب من بيانات كتب متجر الكود فقط.' },
     { path: 'pick/', title: 'اختر لي كتابًا', desc: 'اختيار كتب من متجر الكود حسب الاهتمام والسعر.' },
+    { path: 'gift/', title: 'اختيار هدية', desc: 'اقتراح كتب هدية من متجر الكود حسب المناسبة والمستلم والسعر.' },
+    { path: 'compare/', title: 'مقارنة الكتب', desc: 'مقارنة كتابين أو ثلاثة من متجر الكود.' },
+    { path: 'map/', title: 'خريطة الأماكن', desc: 'أماكن مذكورة في عناوين كتب متجر الكود وأوصافها.' },
+    { path: 'library/', title: 'مكتبتي', desc: 'قائمة الأمنيات والكتب التي شوهدت وروابط حساب المتجر الرسمي.' },
+    { path: 'track/', title: 'تتبّع الطلب', desc: 'رابط حالة الطلب في متجر الكود الرسمي على Shopify.' },
+    { path: 'news/', title: 'الأخبار والإصدارات', desc: 'أخبار الإصدارات من ملف المتجر.' },
+    { path: 'index/', title: 'فهرس العناوين', desc: 'عناوين كتب متجر الكود مرتبة أبجديًا.' },
+    { path: 'club/', title: 'نادي قرّاء الكود', desc: 'نقاط نادي قرّاء الكود على سعر الكتب المدفوعة، دون احتساب الشحن.' },
+    { path: 'club/terms/', title: 'شروط نادي قرّاء الكود', desc: 'كيف تُكسب نقاط النادي وكيف تُستبدل.' },
     { path: 'moderate/', title: 'مراجعة الآراء', desc: 'صفحة مراجعة آراء القرّاء.' },
   ];
 }
-const sm = routesList().filter(r => !['cart/', 'wishlist/', 'moderate/'].includes(r.path)).map(r => `<url><loc>${encodeURI(url(r.path))}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${r.kind === 'product' || !r.path ? '<changefreq>weekly</changefreq>' : ''}</url>`).join('');
+const sm = routesList().filter(r => !['cart/', 'wishlist/', 'moderate/', 'library/', 'track/', 'club/'].includes(r.path)).map(r => `<url><loc>${encodeURI(url(r.path))}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${r.kind === 'product' || !r.path ? '<changefreq>weekly</changefreq>' : ''}</url>`).join('');
 fs.writeFileSync(path.join(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sm}</urlset>\n`);
 console.log(`store: ${books.length} books, ${collections.length} collections`);

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from './router';
 import { byHandle, asset, fmtPrice, variantOf } from './data';
 import { useCart } from './store';
-import { api, apiStream } from './api';
+import { api, apiStream, listenArabic, speechSupported } from './api';
 import notes from '../generated/ai-notes.json';
+import { ClubAdmin } from './loyalty';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 type Hit = { handle: string; title: string; price: number; cover: string; variantId: number };
@@ -28,15 +29,18 @@ export function Assistant({ handle, inline = false }: { handle?: string; inline?
     const next = [...msgs, { role: 'user' as const, content: q }];
     setMsgs(next); setText(''); setBusy(true); setDown(false);
     let answer = '';
-    const showBooks = !!handle || /كتاب|كتب|ديوان|سعر|قارن|book/i.test(q);
+    let offered: Hit[] = [];
     setHits([]);
     setMsgs([...next, { role: 'assistant', content: '' }]);
     try {
       await apiStream('/chat', { messages: next, handle }, ev => {
-        if (ev.books && showBooks) setHits(ev.books);
+        if (ev.books) offered = ev.books;
         if (ev.text) { answer += ev.text; setMsgs([...next, { role: 'assistant', content: answer }]); }
       });
+      const named = offered.filter(b => answer.includes(b.title) || (b.title.length > 12 && answer.includes(b.title.slice(0, 12))));
+      setHits(named);
       if (!answer) setMsgs([...next, { role: 'assistant', content: 'لم يصل رد. راسلنا على واتساب ‎+971563244942 أو info@alcode.ae.' }]);
+      else if (localStorage.getItem('alcode-voice-reply') === '1' && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(answer); u.lang = /[A-Za-z]/.test(answer) && !/[\u0600-\u06FF]/.test(answer) ? 'en' : 'ar-AE'; window.speechSynthesis.speak(u); }
     } catch {
       setDown(true);
       setMsgs([...next, { role: 'assistant', content: 'المساعد غير متاح الآن. يمكنك مراسلة المتجر على واتساب ‎+971563244942 أو البريد info@alcode.ae.' }]);
@@ -56,9 +60,12 @@ export function Assistant({ handle, inline = false }: { handle?: string; inline?
       <div><Link to={`book/${b.handle}/`} className="font-bold">{b.title}</Link><p className="text-sm">{fmtPrice(b.price)}</p></div>
       {b.available && <button type="button" className="ink-btn !px-3 !py-2 text-sm" onClick={() => cart.add(variantOf(b).id, b.handle, 1)}>أضف للسلة</button>}
     </div>; })}</div>}
+    <div className="mt-3 flex flex-wrap gap-2">{['ما سعر قصر الحصن؟', 'كم رسوم الشحن؟', 'رشّح لي كتاب رحلة'].map(chip => <button key={chip} type="button" className="cat-chip" onClick={() => send(chip)}>{chip}</button>)}</div>
     <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); send(); }}>
       <label className="sr-only" htmlFor={handle ? 'ask-book' : 'assist-q'}>سؤالك</label>
       <input id={handle ? 'ask-book' : 'assist-q'} className="field-input" value={text} onChange={e => setText(e.target.value)} placeholder="مثال: ما كتب قصر الحصن؟" />
+      {speechSupported() && <button type="button" className="ghost-btn" aria-label="إدخال صوتي" onClick={() => listenArabic(t => t && send(t), () => {})}>صوت</button>}
+      <button type="button" className="ghost-btn" onClick={() => localStorage.setItem('alcode-voice-reply', localStorage.getItem('alcode-voice-reply') === '1' ? '0' : '1')}>رد صوتي</button>
       <button className="ink-btn" type="submit" disabled={busy}>{busy ? '…' : 'أرسل'}</button>
     </form>
   </section>;
@@ -77,8 +84,8 @@ export function BookNotes({ handle }: { handle: string }) {
     <h2 id="why-h" className="sec text-xl">لماذا تقرأ هذا الكتاب</h2>
     <p className="mt-2 leading-8">{n.why}</p>
     <p className="mt-1 text-sm text-[var(--text-muted)]">مأخوذ من {n.source}.</p>
-    <h3 className="mt-4 font-bold">أسئلة شائعة عن الكتاب</h3>
-    <dl className="mt-2 grid gap-3">{n.faqs.map((f: any) => <div key={f.q}><dt className="font-bold">{f.q}</dt><dd className="leading-8 text-[var(--text-secondary)]">{f.a}</dd></div>)}</dl>
+    {n.faqs?.length > 0 && <><h3 className="mt-4 font-bold">أسئلة شائعة عن الكتاب</h3>
+    <dl className="mt-2 grid gap-3">{n.faqs.map((f: any) => <div key={f.q}><dt className="font-bold">{f.q}</dt><dd className="leading-8 text-[var(--text-secondary)]">{f.a}</dd></div>)}</dl></>}
   </section>;
 }
 
@@ -158,26 +165,70 @@ export function AskPage() {
   return <main id="main" className="mx-auto max-w-[860px] px-4 py-8"><h1 className="display">مساعد الكود</h1><Assistant inline /></main>;
 }
 
+const MOD = 'https://alcode-store-api.amlab-q7.workers.dev';
+function Insights({ token }: { token: string }) {
+  const [data, setData] = useState<any>(null);
+  useEffect(() => { fetch(MOD + '/mod/insights', { headers: { Authorization: `Bearer ${token}` } }).then(r => r.ok ? r.json() : null).then(setData).catch(() => {}); }, [token]);
+  if (!data) return null;
+  return <section className="review-block mt-6" data-testid="insights"><h2 className="sec text-xl">ملخص الاستخدام</h2>
+    <h3 className="mt-2 font-bold">أكثر عبارات البحث</h3><ul>{(data.searches || []).map((x: any) => <li key={x.text}>{x.text} · {x.n}</li>)}</ul>
+    <h3 className="mt-2 font-bold">أسئلة المساعد</h3><ul>{(data.asks || []).map((x: any) => <li key={x.text}>{x.text} · {x.n}</li>)}</ul>
+  </section>;
+}
 export function Moderate() {
   const [pass, setPass] = useState('');
-  const [rows, setRows] = useState<any[]>([]);
+  const [token, setToken] = useState('');
+  const [rows, setRows] = useState<any[] | null>(null);
   const [msg, setMsg] = useState('');
-  const load = async (token: string) => {
-    const res = await fetch('https://alcode-store-api.amlab-q7.workers.dev/mod/reviews', { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error('auth');
-    setRows((await res.json()).reviews || []);
-  };
-  return <main id="main" className="mx-auto max-w-[860px] px-4 py-8">
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="robots"]');
+    if (meta) meta.setAttribute('content', 'noindex, nofollow');
+    const saved = sessionStorage.getItem('alcode-mod-session') || '';
+    if (!saved) return;
+    fetch(MOD + '/mod/reviews', { headers: { Authorization: `Bearer ${saved}` } }).then(async res => {
+      if (!res.ok) { sessionStorage.removeItem('alcode-mod-session'); return; }
+      setToken(saved); setRows((await res.json()).reviews || []);
+    }).catch(() => {});
+  }, []);
+  const authed = !!token && rows !== null;
+  return <main id="main" className="mx-auto max-w-[860px] px-4 py-8" data-testid="moderate">
     <h1 className="display">مراجعة الآراء</h1>
-    <form className="mt-4 flex gap-2" onSubmit={async e => { e.preventDefault(); try { await load(pass); setMsg(''); } catch { setMsg('تعذّر الدخول.'); } }}>
+    {!authed && <form className="mt-4 flex gap-2" onSubmit={async e => {
+      e.preventDefault();
+      try {
+        const res = await fetch(MOD + '/mod/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
+        if (!res.ok) throw new Error('auth');
+        const data = await res.json();
+        const list = await fetch(MOD + '/mod/reviews', { headers: { Authorization: `Bearer ${data.token}` } });
+        if (!list.ok) throw new Error('auth');
+        sessionStorage.setItem('alcode-mod-session', data.token);
+        setToken(data.token); setRows((await list.json()).reviews || []); setPass(''); setMsg('');
+      } catch { setRows(null); setToken(''); setMsg('تعذّر الدخول.'); }
+    }}>
       <label className="sr-only" htmlFor="mod-pass">كلمة المرور</label>
-      <input id="mod-pass" className="field-input" type="password" value={pass} onChange={e => setPass(e.target.value)} />
+      <input id="mod-pass" className="field-input" type="password" name="password" value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" />
       <button className="ink-btn" type="submit">عرض المعلّق</button>
-    </form>
+    </form>}
     {msg && <p className="mt-2">{msg}</p>}
-    <ul className="mt-4 grid gap-3">{rows.map(r => <li key={r.id} className="review-block"><b>{r.name}</b> · {r.handle}<p>{r.body}</p>
-      <div className="mt-2 flex gap-2"><button className="ink-btn" type="button" onClick={async () => { await fetch('https://alcode-store-api.amlab-q7.workers.dev/mod/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pass}` }, body: JSON.stringify({ id: r.id, status: 'approved' }) }); setRows(xs => xs.filter(x => x.id !== r.id)); }}>اعتماد</button>
-      <button className="ghost-btn" type="button" onClick={async () => { await fetch('https://alcode-store-api.amlab-q7.workers.dev/mod/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${pass}` }, body: JSON.stringify({ id: r.id, status: 'rejected' }) }); setRows(xs => xs.filter(x => x.id !== r.id)); }}>رفض</button></div>
-    </li>)}</ul>
+    {authed && <Insights token={token} />}
+    {authed && <ClubAdmin token={token} />}
+    {authed && <>
+      <ul className="mt-4 grid gap-3">{rows.map(r => <li key={r.id} className="review-block"><b>{r.name}</b> · {r.handle}<p>{r.body}</p>
+        <div className="mt-2 flex gap-2"><button className="ink-btn" type="button" onClick={async () => { const res = await fetch(MOD + '/mod/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: r.id, status: 'approved' }) }); if (res.ok) setRows(xs => (xs || []).filter(x => x.id !== r.id)); }}>اعتماد</button>
+        <button className="ghost-btn" type="button" onClick={async () => { const res = await fetch(MOD + '/mod/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: r.id, status: 'rejected' }) }); if (res.ok) setRows(xs => (xs || []).filter(x => x.id !== r.id)); }}>رفض</button></div>
+      </li>)}</ul>
+      <form className="review-block mt-6 grid gap-2" data-testid="mod-password" onSubmit={async e => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const res = await fetch(MOD + '/mod/password', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ current: fd.get('current'), next: fd.get('next') }) });
+        setMsg(res.ok ? 'تم تغيير كلمة المرور.' : 'تعذّر تغيير كلمة المرور.');
+        if (res.ok) { sessionStorage.removeItem('alcode-mod-session'); setToken(''); setRows(null); }
+      }}>
+        <h2 className="sec text-xl">تغيير كلمة المرور</h2>
+        <label>كلمة المرور الحالية<input className="field-input" name="current" type="password" required autoComplete="current-password" /></label>
+        <label>كلمة المرور الجديدة<input className="field-input" name="next" type="password" required minLength={12} autoComplete="new-password" /></label>
+        <button className="ink-btn" type="submit">تغيير كلمة المرور</button>
+      </form>
+    </>}
   </main>;
 }

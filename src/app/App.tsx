@@ -17,9 +17,11 @@ import { About, Contact, Privacy, Terms, Help, Shipping, Returns } from './pages
 import { AuthorsIndex, AuthorCatalog } from './pages/Authors';
 import { CollectionsPage, PageFade } from './wave2';
 import { AskPage, Assistant, Moderate, Picker } from './assistant';
+import { ComparePage, GiftPage, IndexPage, LibraryPage, MapPage, NewsPage, ReadSample, ReaderTools, TrackPage } from './wave4';
+import { ClubPage, ClubTerms } from './loyalty';
 import { LayoutGroup } from 'motion/react';
 const SITE = 'متجر الكود للكتب';
-const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء' };
+const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء', gift: 'اختيار هدية', compare: 'مقارنة الكتب', map: 'خريطة الأماكن', library: 'مكتبتي', track: 'تتبّع الطلب', news: 'الأخبار والإصدارات', index: 'فهرس العناوين', read: 'اقرأ عينة', club: 'نادي قرّاء الكود' };
 function route(path: string) {
   const [a, b] = path.split('/');
   switch (a) {
@@ -44,6 +46,15 @@ function route(path: string) {
     case 'ask': return <AskPage />;
     case 'pick': return <Picker />;
     case 'moderate': return <Moderate />;
+    case 'gift': return <GiftPage />;
+    case 'compare': return <ComparePage />;
+    case 'map': return <MapPage />;
+    case 'library': return <LibraryPage />;
+    case 'track': return <TrackPage />;
+    case 'news': return <NewsPage />;
+    case 'index': return <IndexPage />;
+    case 'read': return <ReadSample handle={b} />;
+    case 'club': return b === 'terms' ? <ClubTerms /> : <ClubPage />;
     default: return <NotFound />;
   }
 }
@@ -61,6 +72,7 @@ export default function App() {
     <a href="#main" className="skip">تخطَّ إلى المحتوى</a>
     <ScrollFilament />
     <Header path={path} />
+    <ReaderTools />
     <LayoutGroup><PageFade path={path} first={first.current}>{route(path)}</PageFade></LayoutGroup>
     <Footer />
     <BackToTop />
