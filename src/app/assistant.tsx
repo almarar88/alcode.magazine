@@ -5,6 +5,7 @@ import { useCart } from './store';
 import { api, apiStream, listenArabic, speechSupported } from './api';
 import notes from '../generated/ai-notes.json';
 import { ClubAdmin } from './loyalty';
+import { OrdersAdmin } from './orders-admin';
 import { MessageCircle } from 'lucide-react';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -216,6 +217,7 @@ export function Moderate() {
     {msg && <p className="mt-2">{msg}</p>}
     {authed && <Insights token={token} />}
     {authed && <ClubAdmin token={token} />}
+    {authed && <OrdersAdmin token={token} />}
     {authed && <>
       <ul className="mt-4 grid gap-3">{rows.map(r => <li key={r.id} className="review-block"><b>{r.name}</b> · {r.handle}<p>{r.body}</p>
         <div className="mt-2 flex gap-2"><button className="ink-btn" type="button" onClick={async () => { const res = await fetch(MOD + '/mod/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: r.id, status: 'approved' }) }); if (res.ok) setRows(xs => (xs || []).filter(x => x.id !== r.id)); }}>اعتماد</button>

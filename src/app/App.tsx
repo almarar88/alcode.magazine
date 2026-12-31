@@ -19,11 +19,12 @@ import { CollectionsPage, PageFade } from './wave2';
 import { AskPage, Assistant, Moderate, Picker } from './assistant';
 import { ComparePage, GiftPage, IndexPage, InstallPrompt, LibraryPage, MapPage, NewsPage, ReadSample, TrackPage } from './wave4';
 import { ClubPage, ClubTerms } from './loyalty';
+import { CheckoutPage, PayCancel, PayFailed, PaySuccess } from './checkout';
 import { DragProvider } from './design';
 import { useWishlist } from './store';
 import { LayoutGroup } from 'motion/react';
 const SITE = 'متجر الكود للكتب';
-const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء', gift: 'اختيار هدية', compare: 'مقارنة الكتب', map: 'خريطة الأماكن', library: 'مكتبتي', track: 'تتبّع الطلب', news: 'الأخبار والإصدارات', index: 'فهرس العناوين', read: 'اقرأ عينة', club: 'نادي قرّاء الكود' };
+const TITLES: Record<string, string> = { books: 'كل الكتب', author: 'عن المؤلف علي أحمد الكندي المرر', authors: 'المؤلفون', collections: 'التصنيفات والمجموعات', cart: 'سلة التسوق', wishlist: 'قائمة الأمنيات', about: 'عن الدار', contact: 'تواصل معنا', help: 'الشحن والدفع والأسئلة الشائعة', faq: 'الأسئلة الشائعة', shipping: 'الشحن', returns: 'الاسترجاع', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', ask: 'مساعد الكود', pick: 'اختر لي كتابًا', moderate: 'مراجعة الآراء', gift: 'اختيار هدية', compare: 'مقارنة الكتب', map: 'خريطة الأماكن', library: 'مكتبتي', track: 'تتبّع الطلب', news: 'الأخبار والإصدارات', index: 'فهرس العناوين', read: 'اقرأ عينة', club: 'نادي قرّاء الكود', checkout: 'الدفع المباشر', pay: 'نتيجة الدفع' };
 function route(path: string) {
   const [a, b] = path.split('/');
   switch (a) {
@@ -36,6 +37,8 @@ function route(path: string) {
     case 'author': return <Author />;
     case 'authors': return b ? <AuthorCatalog name={b} /> : <AuthorsIndex />;
     case 'cart': return <Cart />;
+    case 'checkout': return <CheckoutPage />;
+    case 'pay': return b === 'success' ? <PaySuccess /> : b === 'cancel' ? <PayCancel /> : b === 'failed' ? <PayFailed /> : <NotFound />;
     case 'wishlist': return <Wishlist />;
     case 'about': return <About />;
     case 'contact': return <Contact />;

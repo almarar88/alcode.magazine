@@ -11,6 +11,7 @@ import { Cover, PageHead } from '../ui';
 import { CartSmart, checkoutWithNote } from '../wave4';
 import { CartPoints } from '../loyalty';
 import { Price, QtyFlow } from '../price';
+import { useZiinaReady, ZiinaPayLabel, ZIINA_PAY_LABEL } from '../checkout';
 export default function Cart() {
   const { lines, setQty, remove, clear } = useCart();
   const rows = lines.map(l => { const b = byHandle(l.handle); const v = b?.variants.find(x => x.id === l.id); return b && v ? { l, b, v } : null; }).filter(Boolean) as any[];
@@ -22,6 +23,7 @@ export default function Cart() {
   const packed = [wrap ? 'طلب تغليف هدية' : '', note.trim()].filter(Boolean).join(' — ');
   const href = (base: string) => checkoutWithNote(base, packed, coupon);
   const SHIP = 25; const free = FREE_SHIPPING_THRESHOLD > 0 && total >= FREE_SHIPPING_THRESHOLD; const ship = rows.length && !free ? SHIP : 0;
+  const ziina = useZiinaReady();
   return <main id="main">
     <PageHead kicker="المتجر" title="سلة التسوق" />
     <div className="mx-auto max-w-[1100px] px-4 pt-8 sm:px-6">
@@ -53,8 +55,9 @@ export default function Cart() {
           <div className="mt-5"><label htmlFor="note" className="field-label flex items-center gap-2"><Gift size={18} aria-hidden="true" className="text-[var(--accent)]" />ملاحظة أو إهداء مع الطلب (اختياري)</label>
             <textarea id="note" data-testid="note" value={note} maxLength={500} onChange={e => setNote(e.target.value)} rows={3} className="field-input mt-1 resize-y" placeholder="مثال: هدية إلى … مع عبارة إهداء" />
             <p className="mt-1 text-sm text-[var(--text-muted)]">تُرسل الملاحظة مع طلبك إلى متجر الكود.</p></div>
-          {ok.length > 0 && <a data-testid="checkout" href={href(permalink(ok.map(r => ({ id: r.l.id, qty: r.l.qty }))))} className="store-btn mt-5 w-full justify-center !py-3 text-lg" rel="noopener"><Lock size={18} aria-hidden="true" />إتمام الشراء</a>}
-          <p className="mt-3 text-sm text-[var(--text-muted)]">ستنتقل إلى سلة متجر الكود الرسمي (Shopify) لإتمام الدفع بأمان.</p>
+          {ok.length > 0 && ziina && <Link to="checkout/" data-testid="pay-ziina" aria-label={ZIINA_PAY_LABEL} className="ink-btn pay-choice mt-5 w-full justify-center !py-3 text-lg"><ZiinaPayLabel /></Link>}
+          {ok.length > 0 && <a data-testid="checkout" href={href(permalink(ok.map(r => ({ id: r.l.id, qty: r.l.qty }))))} className="store-btn mt-3 w-full justify-center !py-3 text-lg" rel="noopener"><Lock size={18} aria-hidden="true" />إتمام الشراء عبر Shopify</a>}
+          <p className="mt-3 text-sm text-[var(--text-muted)]">Shopify يفتح سلة متجر الكود الرسمي. زر Ziina يظهر عندما يكون الدفع المباشر مفعّلًا.</p>
           <CartSmart />
           <Link to={last ? `book/${last.handle}/` : 'books/'} data-testid="continue" className="ghost-btn mt-4 w-full justify-center"><ArrowRight size={18} aria-hidden="true" />متابعة التسوق{last ? ` («${last.title.split(/[:،(]/)[0].trim()}»)` : ''}</Link>
           <button type="button" className="ghost-btn mt-3 w-full justify-center" onClick={clear}>إفراغ السلة</button>
