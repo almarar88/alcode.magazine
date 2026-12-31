@@ -40,3 +40,21 @@ export function smartSearch(q: string, pool: Book[] = books): Book[] {
   const flat = (b: Book) => normAr([b.title, b.author, ...b.tags, b.description.join(' ')].join(' ')).replace(/ /g, '');
   return pool.filter(b => flat(b).includes(compact) || flat(b).includes(compact.replace(/^ال/, '')));
 }
+const STOP = new Set(['في', 'من', 'على', 'عن', 'الى', 'إلى', 'او', 'أو', 'ما', 'هل', 'كم', 'هذا', 'هذه', 'التي', 'الذي', 'كتب', 'كتاب', 'عن', 'مع', 'ثم']);
+const fold = (w: string) => w.endsWith('ون') && w.length >= 4 ? w.slice(0, -2) + 'ن' : w;
+/** Blend strict keyword search with topic words, so a long question still finds the matching title. */
+export function rankSearch(q: string, pool: Book[] = books, semantic: string[] = []): Book[] {
+  const strict = smartSearch(q, pool);
+  const toks = words(q).filter(t => !STOP.has(t) && t.length > 2).map(fold);
+  const allow = new Set(pool.map(b => b.handle));
+  const topical = !toks.length ? [] : index().filter(x => allow.has(x.b.handle)).map(x => {
+    let s = 0, hits = 0;
+    for (const t of toks) { const v = Math.max(tokScore(t, x.f), tokScore(t.replace(/ن$/, ''), x.f)); if (v) { s += v; hits++; } }
+    const nq = normAr(q); const hay = normAr(x.b.title + ' ' + x.b.description.join(' '));
+    if ((nq.includes('حصن') || nq.includes('حصون')) && (hay.includes('حصن') || hay.includes('حصون'))) s += 8;
+    return [s + hits, x.b] as const;
+  }).filter(x => x[0] > 0).sort((a, c) => c[0] - a[0]).map(x => x[1]);
+  const keys = strict.length ? strict : topical;
+  const extra = semantic.map(h => pool.find(b => b.handle === h)).filter((b): b is Book => !!b && !keys.includes(b));
+  return [...keys, ...extra];
+}

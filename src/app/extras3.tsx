@@ -67,7 +67,7 @@ export function InsideBook({ b }: { b: Book }) {
   return <section aria-labelledby="ib-h" data-testid="inside-book" className="pt-14">
     <h2 id="ib-h" className="sec">من داخل الكتاب</h2>
     <p className="mt-1 text-[var(--text-muted)]">اضغط على أي صورة لتكبيرها في مكانها، واضغط مرة أخرى لتصغيرها.</p>
-    <ul className="mt-5 grid grid-flow-dense grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{im.map(i => { const on = open === i.src; return <li key={i.src} className={`inside-cell ${on ? 'col-span-full' : ''}`}><figure>
+    <ul className="inside-strip mt-5 sm:grid sm:grid-flow-dense sm:grid-cols-3 lg:grid-cols-4 sm:overflow-visible">{im.map(i => { const on = open === i.src; return <li key={i.src} className={`inside-cell ${on ? 'col-span-full' : ''}`}><figure>
       <button type="button" aria-expanded={on} aria-label={on ? `تصغير: ${i.caption}` : `تكبير: ${i.caption}`} onClick={() => setOpen(on ? null : i.src)}
         className={`block w-full overflow-hidden rounded-2xl bg-[var(--muted)] ${on ? 'cursor-zoom-out' : 'aspect-[4/3] cursor-zoom-in'}`}>
         <img src={asset(on ? i.src : i.sm)} alt={i.caption} width={on ? i.w : 480} height={on ? i.h : 360} loading="lazy" decoding="async" className={`w-full ${on ? 'inside-big h-auto object-contain' : 'h-full object-cover transition-transform duration-500 hover:scale-105'}`} /></button>

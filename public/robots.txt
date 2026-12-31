@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /cart/
 Disallow: /wishlist/
+Disallow: /moderate/
 
 Sitemap: https://blog.alcode.ae/sitemap.xml

@@ -1,0 +1,17 @@
+name = "alcode-store-api"
+main = "src/index.js"
+compatibility_date = "2026-04-01"
+account_id = "b0d3e78379d9c80af110bd0624d51458"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alcode-store"
+database_id = "73a04bb0-24fe-4fd6-a380-f091af25889a"
+
+[[vectorize]]
+binding = "BOOKS"
+index_name = "alcode-store-books"

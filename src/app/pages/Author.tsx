@@ -4,6 +4,8 @@ import { Link } from '../router';
 import A from '../../../content/author.json';
 import { books, asset, type Book } from '../data';
 import { Carousel, Grid } from '../ui';
+import { Tabs as UiTabs, TabsHighlight, TabsHighlightItem, TabsList, TabsTrigger } from '@animate-ui/react/primitives/tabs';
+import { NumberTicker } from '../../vendor/magicui/number-ticker';
 export const AUTHOR = 'علي أحمد الكندي المرر';
 export const authorBooks = () => books.filter(b => b.author === AUTHOR);
 const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -14,11 +16,7 @@ const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-redu
 
 /** Counts up when scrolled into view; SSR shows the final number. */
 function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null); const [v, setV] = useState(to);
-  useEffect(() => { const el = ref.current; if (!el || reduced() || !('IntersectionObserver' in window)) return; setV(0);
-    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now(); const step = (t: number) => { const p = Math.min(1, (t - t0) / 1100); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    io.observe(el); return () => io.disconnect(); }, [to]);
-  return <span ref={ref} className="tabular-nums">{v.toLocaleString('ar-AE-u-nu-latn')}{suffix}</span>;
+  return <span className="tabular-nums"><NumberTicker value={to} />{suffix}</span>;
 }
 export function Portrait({ className = '', eager = false, sizes = '(min-width: 768px) 340px, 60vw' }: { className?: string; eager?: boolean; sizes?: string }) {
   return <img src={asset('author/ali-alkindi-720.webp')} srcSet={`${asset('author/ali-alkindi-360.webp')} 360w, ${asset('author/ali-alkindi-720.webp')} 720w`} sizes={sizes}
@@ -73,28 +71,32 @@ const Bullets = ({ items }: { items: string[] }) => <ul className="plain-list">{
 function Tabs() {
   const [t, setT] = useState<(typeof TABS)[number]['k']>('works');
   const move = (e: React.KeyboardEvent, i: number) => { const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (!d) return; e.preventDefault(); const nx = TABS[(i + d + TABS.length) % TABS.length].k; setT(nx); document.getElementById(`tab-${nx}`)?.focus(); };
-  return <div>
-    <div role="tablist" aria-label="أقسام السيرة" className="flex flex-wrap gap-2">{TABS.map((x, i) => { const I = x.icon; return <button key={x.k} id={`tab-${x.k}`} role="tab" type="button" aria-selected={t === x.k} aria-controls={`panel-${x.k}`} tabIndex={t === x.k ? 0 : -1} onKeyDown={e => move(e, i)} onClick={() => setT(x.k)} className="cat-chip tab-chip gap-1.5"><I size={16} aria-hidden="true" />{x.l}</button>; })}</div>
-    {TABS.map(x => <div key={x.k} id={`panel-${x.k}`} role="tabpanel" aria-labelledby={`tab-${x.k}`} hidden={t !== x.k} className="tab-panel mt-6">
+  return <UiTabs value={t} onValueChange={v => setT(v as typeof t)}>
+    <TabsHighlight className="author-tab-highlight">
+      <TabsList aria-label="أقسام السيرة" className="flex flex-wrap gap-2">
+        {TABS.map(x => { const I = x.icon; return <TabsHighlightItem key={x.k} value={x.k}><TabsTrigger value={x.k} className="cat-chip tab-chip gap-1.5"><I size={16} aria-hidden="true" />{x.l}</TabsTrigger></TabsHighlightItem>; })}
+      </TabsList>
+    </TabsHighlight>
+    {TABS.map(x => <div key={x.k} id={`panel-${x.k}`} role="tabpanel" hidden={t !== x.k} className="tab-panel mt-6">
       {x.k === 'works' && <Works />}
       {x.k === 'research' && <Bullets items={A.research} />}
       {x.k === 'skills' && <Bullets items={A.skills} />}
       {x.k === 'members' && <Bullets items={A.memberships} />}
       {x.k === 'awards' && <div className="flex items-start gap-4 border border-[var(--border)] border-t-2 border-t-[var(--accent)] bg-[var(--accent-subtle)] p-6"><Award size={36} aria-hidden="true" className="shrink-0 text-[var(--accent)]" /><p className="text-lg leading-9">{A.award}</p></div>}
     </div>)}
-  </div>;
+  </UiTabs>;
 }
 export default function Author() {
   const mine = authorBooks();
   return <main id="main">
-    <section className="ink-hero relative overflow-hidden bg-[var(--hero-bg)] text-[#f6efe1]"><div className="pattern"><div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[340px_1fr] md:py-16">
-      <div className="mx-auto w-56 md:w-full"><div className="portrait-frame overflow-hidden rounded-[2rem] border-4 border-[#e2b866]/70 bg-[#f6efe1]"><Portrait eager className="aspect-[720/829] w-full" /></div></div>
+    <section className="ink-hero relative overflow-hidden bg-[var(--hero-bg)] text-[var(--hero-fg)]"><div className="pattern"><div className="mx-auto grid max-w-[1320px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[340px_1fr] md:py-16">
+      <div className="mx-auto w-56 md:w-full"><div className="portrait-frame overflow-hidden rounded-[2rem] border-4 border-[var(--hero-gold)] bg-[var(--card)]"><Portrait eager className="aspect-[720/829] w-full" /></div></div>
       <div>
-        <h1 className="display text-[#f6efe1]">{A.name}</h1>
-        <p className="mt-3 text-xl text-[#e2b866]">{A.title.replace(/\.$/, '')}</p>
-        <p className="mt-4 max-w-3xl text-lg leading-9 text-[#efe5cf]">{A.bio}</p>
-        <p className="mt-3 text-[#e0d4bb]"><span className="font-bold text-[#f6efe1]">تاريخ ومكان الميلاد: </span>{A.born}</p>
-        <div className="mt-6 flex flex-wrap gap-3"><a href="#books" className="store-btn">كتبه في المتجر</a><a href="#cv" className="ghost-btn !border-white/50 !text-[#f6efe1] hover:!bg-white/10">السيرة والمؤلفات</a></div>
+        <h1 className="display text-[var(--hero-fg)]">{A.name}</h1>
+        <p className="mt-3 text-xl text-[var(--hero-gold)]">{A.title.replace(/\.$/, '')}</p>
+        <p className="mt-4 max-w-3xl text-lg leading-9 text-[var(--text-secondary)]">{A.bio}</p>
+        <p className="mt-3 text-[var(--text-secondary)]"><span className="font-bold text-[var(--text-primary)]">تاريخ ومكان الميلاد: </span>{A.born}</p>
+        <div className="mt-6 flex flex-wrap gap-3"><a href="#books" className="store-btn">كتبه في المتجر</a><a href="#cv" className="ghost-btn">السيرة والمؤلفات</a></div>
       </div>
     </div></div></section>
     <section aria-label="أرقام من السيرة" className="mx-auto max-w-[1320px] px-4 sm:px-6"><ul className="stat-band">

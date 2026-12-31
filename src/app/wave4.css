@@ -1,0 +1,22 @@
+.news-banner, .ai-block, .reader-tools { border: 1px solid var(--border); background: var(--card); padding: 1rem; }
+.news-banner { margin-bottom: .5rem; }
+.map-box { height: 360px; border: 1px solid var(--border); }
+.reader-menu { position: relative; }
+.reader-aa { border: 1px solid var(--border); background: var(--card); color: var(--text-primary); font-family: "Noto Naskh Arabic", serif; font-weight: 700; }
+.reader-panel { position: absolute; inset-inline-start: 0; top: calc(100% + .4rem); z-index: 60; display: grid; gap: .6rem; min-width: 240px; border: 1px solid var(--border); background: var(--card); color: var(--text-primary); padding: .8rem; box-shadow: 0 12px 28px -20px rgb(0 0 0 / .5); }
+#mnav .reader-panel { position: static; box-shadow: none; }
+.reader-range { width: 100%; height: 6px; appearance: none; background: color-mix(in srgb, var(--accent) 28%, var(--border)); border-radius: 99px; accent-color: var(--accent); }
+.reader-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--card); }
+.reader-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--card); }
+.install-bar { position: fixed; left: 50%; top: 4.4rem; z-index: 39; display: flex; width: min(34rem, calc(100% - 1.5rem)); transform: translateX(-50%); flex-wrap: nowrap; gap: .5rem; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: .4rem .7rem; font-size: .85rem; box-shadow: 0 10px 24px -18px rgb(0 0 0 / .55); }
+.install-bar span { min-width: 0; }
+@media (max-width: 420px) { .install-bar { justify-content: space-between; } }
+@media (min-width: 1280px) { .install-bar { top: 7.2rem; } }
+.tier-card { border: 1px solid var(--border); border-top: 3px solid var(--accent); background: var(--card); padding: 1.2rem; }
+.tier-gold { border-top-color: #c4963a; }
+.tier-silver { border-top-color: #8d8a84; }
+.tier-kicker { color: var(--accent); font-weight: 700; }
+.book-prose, .assist-msg { font-size: calc(1rem * var(--read-scale, 1)); }
+[data-contrast="high"] { --text-primary: #000; --text-secondary: #111; --background: #fff; --card: #fff; --border: #000; }
+[data-theme="dark"][data-contrast="high"] { --text-primary: #fff; --text-secondary: #f4f4f4; --background: #000; --card: #000; --border: #fff; }
+.skeleton { min-height: 8rem; background: linear-gradient(90deg, var(--muted), var(--card), var(--muted)); background-size: 200% 100%; }

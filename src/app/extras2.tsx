@@ -1,10 +1,12 @@
 // Second batch: back-to-top, "/" search shortcut, empty-state art, 3D book with spine, qty + sticky buy bar, bundle from real related books.
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Minus, Plus, ShoppingCart, Zap, Check, PackagePlus } from 'lucide-react';
+import { ArrowUp, Minus, Plus, ShoppingCart, Zap, Check, PackagePlus, Heart } from 'lucide-react';
 import { Link } from './router';
 import { asset, fmtPrice, permalink, variantOf, related, type Book } from './data';
-import { useCart, MAXQ } from './store';
+import { useCart, useWishlist, MAXQ } from './store';
 import { flyToCart, SHIPPING } from './extras';
+import { QtyFlow } from './price';
+import { AffectPress } from './design';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function BackToTop() {
@@ -43,25 +45,26 @@ export function Book3D({ b }: { b: Book }) {
 export function Qty({ q, set, label }: { q: number; set: (n: number) => void; label: string }) {
   return <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] p-1" role="group" aria-label={`الكمية: ${label}`}>
     <button type="button" className="qty-btn" disabled={q <= 1} onClick={() => set(q - 1)} aria-label="إنقاص الكمية"><Minus size={15} aria-hidden="true" /></button>
-    <span className="w-7 text-center font-bold tabular-nums" aria-live="polite">{q}</span>
+    <span className="w-7 text-center font-bold tabular-nums" aria-live="polite"><QtyFlow value={q} /></span>
     <button type="button" className="qty-btn" disabled={q >= MAXQ} onClick={() => set(q + 1)} aria-label="زيادة الكمية"><Plus size={15} aria-hidden="true" /></button>
   </div>;
 }
 /** Quantity + add/buy row; on phones a sticky bar appears once the main buttons scroll away. */
 export function BuyRow({ b }: { b: Book }) {
-  const v = variantOf(b); const { add } = useCart(); const [q, setQ] = useState(1); const [done, setDone] = useState(false); const ref = useRef<HTMLDivElement>(null); const [stick, setStick] = useState(false);
-  useEffect(() => { let raf = 0; const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const el = ref.current; if (el) setStick(el.getBoundingClientRect().bottom < 0); }); }; on(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf); }; }, []);
+  const v = variantOf(b); const { add } = useCart(); const wish = useWishlist(); const [q, setQ] = useState(1); const [done, setDone] = useState(false); const ref = useRef<HTMLDivElement>(null); const [stick, setStick] = useState(false);
+  useEffect(() => { let raf = 0; const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const el = ref.current; const phone = matchMedia('(max-width: 767px)').matches; if (el) setStick(phone || el.getBoundingClientRect().bottom < 0); }); }; on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); }; }, []);
   if (!b.available) return null;
   const go = (e: React.MouseEvent) => { add(v.id, b.handle, q); flyToCart(e.currentTarget); setDone(true); setTimeout(() => setDone(false), 1600); };
   return <>
     <div ref={ref} className="mt-6 flex flex-wrap items-center gap-3">
       <Qty q={q} set={setQ} label={b.title} />
-      <button type="button" className="ink-btn" onClick={go} data-testid="add-qty">{done ? <Check size={18} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />}{done ? 'أُضيف إلى السلة' : 'أضف إلى السلة'}<span className="sr-only" aria-live="polite">{done ? `أُضيف ${q} من «${b.title}» إلى السلة` : ''}</span></button>
+      <AffectPress testId="add-qty" label={done ? 'أُضيف إلى السلة' : 'أضف إلى السلة'} onClick={go} />
       <a href={permalink([{ id: v.id, qty: q }])} className="store-btn !px-5 !py-3" rel="noopener" data-testid="buy-now"><Zap size={18} aria-hidden="true" />اشترِ الآن <span className="text-sm font-semibold">(+ شحن 25 د.إ.)</span></a>
     </div>
     <div className={`buy-bar fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--background)] px-3 py-2 ${stick ? 'on' : ''}`} inert={!stick}>
-      <div className="buy-bar-inner mx-auto flex max-w-[1100px] items-center gap-2"><div className="min-w-0 flex-1"><p className="clamp-1 text-sm font-semibold">{b.title}</p><p className="text-sm"><span className="font-bold">{fmtPrice(b.price * q)}</span> <span className="text-[var(--text-muted)]">+ شحن 25 د.إ.</span></p></div>
+      <div className="buy-bar-inner mx-auto flex max-w-[1100px] items-center gap-2"><div className="min-w-0 flex-1"><p className="clamp-2 text-sm font-semibold leading-6">{b.title}</p><p className="text-sm"><span className="font-bold">{fmtPrice(b.price * q)}</span> <span className="text-[var(--text-muted)]">+ شحن 25 د.إ.</span></p></div>
         <div className="qty-wrap"><Qty q={q} set={setQ} label={b.title} /></div>
+        <button type="button" tabIndex={stick ? 0 : -1} className="tool-btn" aria-pressed={wish.has(b.handle)} aria-label={wish.has(b.handle) ? `إزالة «${b.title}» من قائمة الأمنيات` : `أضف «${b.title}» إلى قائمة الأمنيات`} onClick={() => wish.toggle(b.handle)}><Heart size={18} aria-hidden="true" className={wish.has(b.handle) ? 'fill-[var(--accent)] text-[var(--accent)]' : ''} /></button>
         <button type="button" tabIndex={stick ? 0 : -1} className="ink-btn !px-3 !py-2" onClick={go} aria-label={`أضف ${q} إلى السلة`}><ShoppingCart size={18} aria-hidden="true" /></button></div>
     </div>
   </>;
