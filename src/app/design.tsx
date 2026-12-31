@@ -8,7 +8,7 @@ import { useCart } from './store';
 import { reducedMotion } from './motion';
 import { Marquee } from '../vendor/magicui/marquee';
 import { ScrollVelocity } from '../vendor/react-bits/ScrollVelocity';
-import { Gauge, GaugeArc, GaugeTrack } from '../components/gauge';
+import { Gauge, GaugeArc, GaugeText, GaugeTrack } from '../components/gauge';
 
 export function DragProvider({ children, onReorder }: { children: ReactNode; onReorder?: (list: string, from: string, to: string) => void }) {
   const cart = useCart();
@@ -73,14 +73,21 @@ export function VelocityStrip() {
   </ScrollVelocity>;
 }
 
-export function TierGauge({ value, max, label }: { value: number; max: number; label: string }) {
+const TIERS = [{ id: 'bronze', name: 'برونزي' }, { id: 'silver', name: 'فضي' }, { id: 'gold', name: 'ذهبي' }] as const;
+
+export function TierGauge({ value, max, label, tier = 'bronze' }: { value: number; max: number; label: string; tier?: string }) {
   const safeMax = max > 0 ? max : 1;
+  const pct = Math.round(Math.min(100, Math.max(0, (value / safeMax) * 100)));
   const motion = reducedMotion() ? undefined : { type: 'tween' as const, duration: 0.7, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
   return <figure className="tier-gauge" aria-label={label}>
-    <Gauge value={Math.min(value, safeMax)} min={0} max={safeMax} startAngle={135} endAngle={405} radius={42} transition={motion} style={{ width: 132, height: 132 }}>
-      <GaugeTrack width={8} color="var(--border-strong)" opacity={1} />
-      <GaugeArc width={8} color="var(--accent)" />
+    <Gauge value={Math.min(value, safeMax)} min={0} max={safeMax} startAngle={135} endAngle={405} radius={46} transition={motion} style={{ width: 176, height: 176 }}>
+      <GaugeTrack width={14} color="color-mix(in srgb, var(--hero-gold) 28%, var(--border))" opacity={1} />
+      <GaugeArc width={14} color="var(--accent)" />
+      <GaugeText fontSize={28} weight="bold" color="var(--text-primary)" className="tier-gauge-value">{pct}%</GaugeText>
     </Gauge>
+    <ol className="tier-steps" aria-label="مستويات النادي">
+      {TIERS.map(item => <li key={item.id} className={item.id === tier ? 'is-on' : undefined} aria-current={item.id === tier ? 'step' : undefined}>{item.name}</li>)}
+    </ol>
     <figcaption>{label}</figcaption>
   </figure>;
 }

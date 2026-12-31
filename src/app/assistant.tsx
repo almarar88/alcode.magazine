@@ -72,7 +72,10 @@ export function Assistant({ handle, inline = false }: { handle?: string; inline?
 
   if (inline) return panel;
   return <>
-    <button type="button" className="assist-launch" data-testid="assist-launch" onClick={() => setOpen(v => !v)} aria-expanded={open}>مساعد الكود</button>
+    <button type="button" className="assist-launch" data-testid="assist-launch" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label="مساعد الكود">
+      <span className="assist-launch-mark" aria-hidden="true">؟</span>
+      <span className="assist-launch-label">مساعد الكود</span>
+    </button>
     {open && <div className="assist-dock">{panel}</div>}
   </>;
 }

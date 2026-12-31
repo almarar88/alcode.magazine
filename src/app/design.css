@@ -24,16 +24,21 @@
 .velocity-track { display: flex; width: max-content; will-change: transform; }
 .velocity-copy { display: flex; gap: 1rem; padding-inline-end: 1rem; }
 .velocity-copy img { width: 110px; height: 150px; }
-.shimmer-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border: 0; border-radius: 999px; padding: .9rem 1.6rem; background: var(--shimmer-bg, var(--accent)); color: var(--accent-foreground); font-family: var(--font-display); font-weight: 700; cursor: pointer; }
-.shimmer-btn-spark { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.shimmer-btn-spark > span { position: absolute; inset: -120%; background: conic-gradient(from 0deg, transparent 0 72%, var(--shimmer-color) 82%, transparent 92%); animation: shimmerSpin 3.2s linear infinite; }
-.shimmer-btn-label { position: relative; z-index: 1; }
+.shimmer-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--hero-gold) 70%, white); border-radius: 999px; padding: .9rem 1.6rem; background: var(--shimmer-bg, var(--accent)); color: var(--accent-foreground); font-family: var(--font-display); font-weight: 700; cursor: pointer; box-shadow: 0 0 0 3px rgb(110 62 18 / .12); transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+.shimmer-btn:hover { box-shadow: 0 0 0 4px rgb(110 62 18 / .2); }
+.shimmer-btn:active { transform: translateY(1px); }
+.shimmer-btn-label { position: relative; }
 .author-tab-highlight { position: relative; }
 .author-tab-highlight [data-slot="tabs-highlight"], .author-tab-highlight .absolute { border-radius: 999px; background: var(--accent-subtle); }
 .affect-press .button, .wish-affect .button { min-height: 44px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent) !important; color: var(--accent-foreground) !important; font-family: inherit; font-weight: 700; padding: .65rem 1.15rem; }
 .wish-affect .button { background: transparent !important; color: var(--text-primary) !important; border-color: var(--border-strong); }
-.tier-gauge { margin: .6rem 0 0; display: grid; justify-items: center; gap: .2rem; color: var(--text-primary); }
-.tier-gauge figcaption { font-weight: 700; }
+.tier-gauge { margin: .8rem 0 0; display: grid; justify-items: center; gap: .45rem; color: var(--text-primary); }
+.tier-gauge-value { font-family: var(--font-display); }
+.tier-steps { display: flex; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.tier-steps li { border: 1px solid var(--border); border-radius: 999px; padding: .15rem .7rem; color: var(--text-secondary); font-weight: 700; }
+.tier-steps li.is-on { border-color: var(--hero-gold); background: var(--accent-subtle); color: var(--text-primary); }
+.tier-gauge figcaption { font-weight: 700; text-align: center; }
+.club-balance { text-align: center; font-weight: 700; }
 .cover-reveal { animation: coverReveal .7s var(--ease) both; }
 .affect-press button { border-radius: 999px; background: var(--accent) !important; color: var(--accent-foreground) !important; font: inherit; font-weight: 700; }
 .club-liquid { position: relative; }
@@ -63,11 +68,11 @@
 }
 .club-liquid .tier-card { background: color-mix(in srgb, var(--card) 58%, transparent); }
 @keyframes magicMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - 1rem)); } }
-@keyframes shimmerSpin { to { transform: rotate(360deg); } }
 @keyframes coverReveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .magic-marquee-track, .shimmer-btn-spark > span, .velocity-track, .cover-reveal { animation: none; transform: none; }
-  .affect-press button { transition: none; }
+  .magic-marquee-track, .velocity-track, .cover-reveal { animation: none; transform: none; }
+  .shimmer-btn, .affect-press button { transition: none; }
+  .shimmer-btn:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .club-liquid .glass__warp { backdrop-filter: none; filter: none; }
