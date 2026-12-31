@@ -1,22 +1,74 @@
-.sand-glass { background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(16px) saturate(1.15); }
-.mast.sand-glass, .bnav.sand-glass { background: color-mix(in srgb, var(--background) 78%, transparent); }
-.tier-card.sand-glass, .sand-glass .tier-card { background: color-mix(in srgb, var(--card) 70%, transparent); }
+.sandy-glass {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: blur(15px) saturate(1.3);
+  backdrop-filter: blur(15px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgb(255 253 248 / .7), inset 0 0 0 1px rgb(255 255 255 / .28);
+}
+.tier-card.sandy-glass { background: color-mix(in srgb, var(--card) 68%, transparent); border-radius: 1.2rem; }
+@media (prefers-reduced-transparency: reduce) {
+  .sandy-glass { background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
 .cart-drop-on { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
 .drag-book { display: inline-flex; cursor: grab; touch-action: none; }
 .drag-book.is-dragging { opacity: 1; }
 .sort-row { cursor: grab; }
 .cover-marquee { overflow: hidden; border-block: 1px solid var(--border); background: var(--surface-raised); padding: .8rem 0; }
-.cover-marquee-track { display: flex; gap: 1rem; width: max-content; animation: coverMarquee 42s linear infinite; }
-.cover-marquee-item img, .velocity-track img { display: block; width: 92px; height: 128px; object-fit: contain; background: var(--card); }
+.magic-marquee { display: flex; overflow: hidden; gap: 1rem; --duration: 42s; }
+.magic-marquee-track { display: flex; flex-shrink: 0; gap: 1rem; animation: magicMarquee var(--duration) linear infinite; }
+.magic-marquee-track.is-reverse { animation-direction: reverse; }
+.magic-marquee-pause:hover .magic-marquee-track, .magic-marquee-pause:focus-within .magic-marquee-track { animation-play-state: paused; }
+.cover-marquee-item img, .velocity-copy img { display: block; width: 92px; height: 128px; object-fit: contain; background: var(--card); }
 .velocity-strip { overflow: hidden; padding: 1rem 0 0; }
-.velocity-track { display: flex; gap: 1rem; justify-content: center; will-change: transform; }
-.velocity-track img { width: 110px; height: 150px; }
+.velocity-track { display: flex; width: max-content; will-change: transform; }
+.velocity-copy { display: flex; gap: 1rem; padding-inline-end: 1rem; }
+.velocity-copy img { width: 110px; height: 150px; }
+.shimmer-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border: 0; border-radius: 999px; padding: .9rem 1.6rem; background: var(--shimmer-bg, var(--accent)); color: var(--accent-foreground); font-family: var(--font-display); font-weight: 700; cursor: pointer; }
+.shimmer-btn-spark { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.shimmer-btn-spark > span { position: absolute; inset: -120%; background: conic-gradient(from 0deg, transparent 0 72%, var(--shimmer-color) 82%, transparent 92%); animation: shimmerSpin 3.2s linear infinite; }
+.shimmer-btn-label { position: relative; z-index: 1; }
+.author-tab-highlight { position: relative; }
+.author-tab-highlight [data-slot="tabs-highlight"], .author-tab-highlight .absolute { border-radius: 999px; background: var(--accent-subtle); }
+.affect-press .button, .wish-affect .button { min-height: 44px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent) !important; color: var(--accent-foreground) !important; font-family: inherit; font-weight: 700; padding: .65rem 1.15rem; }
+.wish-affect .button { background: transparent !important; color: var(--text-primary) !important; border-color: var(--border-strong); }
 .tier-gauge { margin: .6rem 0 0; display: grid; justify-items: center; gap: .2rem; color: var(--text-primary); }
 .tier-gauge figcaption { font-weight: 700; }
 .cover-reveal { animation: coverReveal .7s var(--ease) both; }
 .affect-press button { border-radius: 999px; background: var(--accent) !important; color: var(--accent-foreground) !important; font: inherit; font-weight: 700; }
-@keyframes coverMarquee { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.club-liquid { position: relative; }
+.club-liquid > div,
+.club-liquid > span {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+}
+.club-liquid .glass {
+  display: block !important;
+  width: 100%;
+  padding: 0 !important;
+  gap: 0 !important;
+  box-shadow: 0 16px 40px -28px rgb(44 33 24 / .45);
+}
+.club-liquid .glass > div {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  color: var(--text-primary) !important;
+  font: inherit !important;
+  text-shadow: none !important;
+}
+.club-liquid .tier-card { background: color-mix(in srgb, var(--card) 58%, transparent); }
+@keyframes magicMarquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - 1rem)); } }
+@keyframes shimmerSpin { to { transform: rotate(360deg); } }
 @keyframes coverReveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .cover-marquee-track, .cover-reveal, .velocity-track { animation: none; transform: none; }
+  .magic-marquee-track, .shimmer-btn-spark > span, .velocity-track, .cover-reveal { animation: none; transform: none; }
+  .affect-press button { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .club-liquid .glass__warp { backdrop-filter: none; filter: none; }
 }

@@ -6,6 +6,7 @@ import { asset, type Book } from './data';
 import { Link } from './router';
 import { useCart, useWishlist } from './store';
 import { CartDrop } from './design';
+import { SandyGlass } from './glass';
 import { SOCIAL } from './chrome';
 import { EMAIL, waMe } from './config';
 type Inside = { src: string; sm: string; w: number; h: number; caption: string; handle: string };
@@ -15,11 +16,11 @@ export function BottomNav({ path }: { path: string }) {
   const { count } = useCart(); const { list } = useWishlist();
   const items = [{ to: '', l: 'الرئيسية', I: Home }, { to: 'books/', l: 'الكتب', I: BookOpen }, { to: 't/', l: 'المجموعات', I: Layers }, { to: 'wishlist/', l: 'الأمنيات', I: Heart, n: list.length }, { to: 'cart/', l: 'السلة', I: ShoppingBag, n: count }];
   const cur = (to: string) => (to === '' ? path === '' : (path + '/').startsWith(to));
-  return <nav aria-label="التنقل السريع" className="bnav sand-glass md:hidden">
+  return <SandyGlass as="nav" aria-label="التنقل السريع" className="bnav md:hidden">
     <ul>{items.map(({ to, l, I, n }) => <li key={to}>{to === 'cart/' ? <CartDrop><Link to={to} aria-current={cur(to) ? 'page' : undefined} data-testid={`bnav-${to || 'home'}`}>
       <span className="relative"><I size={22} aria-hidden="true" />{!!n && <span className="bnav-badge" aria-label={`${n}`}>{n}</span>}</span><span>{l}</span></Link></CartDrop> : <Link to={to} aria-current={cur(to) ? 'page' : undefined} data-testid={`bnav-${to || 'home'}`}>
       <span className="relative"><I size={22} aria-hidden="true" />{!!n && <span className="bnav-badge" aria-label={`${n}`}>{n}</span>}</span><span>{l}</span></Link>}</li>)}</ul>
-  </nav>;
+  </SandyGlass>;
 }
 
 /** Pages to preview: the book's own photos (cover, back, spreads from Shopify) + captioned inside images. */

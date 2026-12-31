@@ -9,6 +9,7 @@ import { waMe, WHATSAPP } from './config';
 import { LogoMark } from './art';
 import { useCart, useWishlist } from './store';
 import { QtyFlow } from './price';
+import { SandyGlass } from './glass';
 import { HeaderSearch, MiniCart } from './extras';
 import { useSlashSearch } from './extras2';
 
@@ -57,7 +58,7 @@ export function Header({ path }: { path: string }) {
   useEffect(() => { setOpen(false); setS(false); setC(false); }, [path]);
   useSlashSearch(() => { setS(true); setC(false); });
   const cur = (to: string) => (to === '' ? path === '' : (path + '/').startsWith(to));
-  return <header className="mast sand-glass sticky top-0 z-40 border-b border-[var(--border)]">
+  return <SandyGlass as="header" className="mast sticky top-0 z-40 border-b border-[var(--border)]">
     <div className="mx-auto flex max-w-[1320px] items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
       <Link to="" className="shrink-0 rounded-xl"><Logo /><span className="sr-only"> — الرئيسية</span></Link>
       <div className="ms-auto flex items-center gap-0.5 sm:gap-1.5">
@@ -85,7 +86,7 @@ export function Header({ path }: { path: string }) {
         <li className="flex items-center justify-between gap-3 px-3 pt-2 sm:col-span-2"><SocialLinks /></li>
       </ul>
     </nav>}
-  </header>;
+  </SandyGlass>;
 }
 
 export function Footer() {

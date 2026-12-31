@@ -50,8 +50,11 @@ export function AddButton({ b, className = '', label = 'أضف إلى السلة
 }
 export function WishButton({ b, compact = false, className = '' }: { b: Book; compact?: boolean; className?: string }) {
   const w = useWishlist(); const on = w.has(b.handle);
-  return <button type="button" aria-pressed={on} aria-label={on ? `إزالة «${b.title}» من قائمة الأمنيات` : `أضف «${b.title}» إلى قائمة الأمنيات`} onClick={() => w.toggle(b.handle)} className={compact ? `tool-btn quick-btn ${className}` : 'ghost-btn'}>
-    <Heart size={18} aria-hidden="true" className={on ? 'fill-[var(--accent)] text-[var(--accent)]' : ''} />{!compact && (on ? 'في قائمة الأمنيات' : 'أضف للأمنيات')}
+  if (!compact) return <span className="wish-affect">
+    <AffectPress label={on ? 'في قائمة الأمنيات' : 'أضف للأمنيات'} onClick={() => w.toggle(b.handle)} />
+  </span>;
+  return <button type="button" aria-pressed={on} aria-label={on ? `إزالة «${b.title}» من قائمة الأمنيات` : `أضف «${b.title}» إلى قائمة الأمنيات`} onClick={() => w.toggle(b.handle)} className={`tool-btn quick-btn ${className}`}>
+    <Heart size={18} aria-hidden="true" className={on ? 'fill-[var(--accent)] text-[var(--accent)]' : ''} />
   </button>;
 }
 

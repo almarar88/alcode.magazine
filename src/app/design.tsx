@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, horizontalListSortingStrategy, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -6,6 +6,9 @@ import { Link } from './router';
 import { asset, byHandle, newest, variantOf, type Book } from './data';
 import { useCart } from './store';
 import { reducedMotion } from './motion';
+import { Marquee } from '../vendor/magicui/marquee';
+import { ScrollVelocity } from '../vendor/react-bits/ScrollVelocity';
+import { Gauge, GaugeArc, GaugeTrack } from '../components/gauge';
 
 export function DragProvider({ children, onReorder }: { children: ReactNode; onReorder?: (list: string, from: string, to: string) => void }) {
   const cart = useCart();
@@ -46,53 +49,38 @@ export const reorderIds = (ids: string[], from: string, to: string) => {
   return a < 0 || b < 0 ? ids : arrayMove(ids, a, b);
 };
 
-export function AffectPress({ label, onClick, className = '' }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; className?: string }) {
-  const [AffectButton, setBtn] = useState<null | ((props: { label: string; rounded?: boolean; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void }) => ReactNode)>(null);
+export function AffectPress({ label, onClick, className = '', testId }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; className?: string; testId?: string }) {
+  const [AffectButton, setBtn] = useState<null | ((props: { label: string; rounded?: boolean; backgroundColor?: string; onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void }) => ReactNode)>(null);
   useEffect(() => { import('affectui').then(m => setBtn(() => m.Button)).catch(() => {}); }, []);
-  return <span className={`affect-press ${className}`}>{AffectButton ? <AffectButton label={label} rounded onClick={onClick} /> : <button type="button" className="ink-btn" onClick={onClick}>{label}</button>}</span>;
+  return <span className={`affect-press ${className}`.trim()} data-testid={testId}>{AffectButton ? <AffectButton label={label} rounded backgroundColor="var(--accent)" onClick={onClick} /> : <button type="button" className="ink-btn" onClick={onClick}>{label}</button>}</span>;
 }
 
 export function CoverMarquee() {
   const items = newest().slice(0, 10);
-  const loop = [...items, ...items];
   return <section className="cover-marquee" aria-label="أغلفة وصلت حديثًا">
-    <div className="cover-marquee-track">
-      {loop.map((b, i) => <Link key={`${b.handle}-${i}`} to={`book/${b.handle}/`} className="cover-marquee-item" aria-hidden={i >= items.length} tabIndex={i >= items.length ? -1 : 0}>
-        <img src={asset(b.images[0]?.sm)} alt={i >= items.length ? '' : b.title} width={92} height={128} loading="lazy" />
+    <Marquee pauseOnHover repeat={2}>
+      {items.map(b => <Link key={b.handle} to={`book/${b.handle}/`} className="cover-marquee-item">
+        <img src={asset(b.images[0]?.sm)} alt={b.title} width={92} height={128} loading="lazy" />
       </Link>)}
-    </div>
+    </Marquee>
   </section>;
 }
 
 export function VelocityStrip() {
-  const ref = useRef<HTMLDivElement>(null);
   const items = newest().slice(0, 8);
-  useEffect(() => {
-    const el = ref.current; if (!el || reducedMotion()) return;
-    let last = scrollY, raf = 0, x = 0;
-    const tick = () => {
-      const dy = scrollY - last; last = scrollY;
-      x = Math.max(-48, Math.min(48, x + dy * 0.18));
-      x *= 0.92;
-      el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return <section className="velocity-strip" aria-label="رف الأغلفة">
-    <div ref={ref} className="velocity-track">{items.map(b => <Link key={b.handle} to={`book/${b.handle}/`}><img src={asset(b.images[0]?.sm)} alt={b.title} width={110} height={150} loading="lazy" /></Link>)}</div>
-  </section>;
+  return <ScrollVelocity velocity={36}>
+    {items.map(b => <Link key={b.handle} to={`book/${b.handle}/`}><img src={asset(b.images[0]?.sm)} alt={b.title} width={110} height={150} loading="lazy" /></Link>)}
+  </ScrollVelocity>;
 }
 
 export function TierGauge({ value, max, label }: { value: number; max: number; label: string }) {
-  const pct = Math.max(0, Math.min(1, value / (max || 1)));
-  const r = 42, c = 2 * Math.PI * r, dash = c * 0.75;
+  const safeMax = max > 0 ? max : 1;
+  const motion = reducedMotion() ? undefined : { type: 'tween' as const, duration: 0.7, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
   return <figure className="tier-gauge" aria-label={label}>
-    <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--border)" strokeWidth="8" strokeDasharray={`${dash} ${c}`} strokeLinecap="round" transform="rotate(135 60 60)" />
-      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--accent)" strokeWidth="8" strokeDasharray={`${dash * pct} ${c}`} strokeLinecap="round" transform="rotate(135 60 60)" />
-    </svg>
+    <Gauge value={Math.min(value, safeMax)} min={0} max={safeMax} startAngle={135} endAngle={405} radius={42} transition={motion} style={{ width: 132, height: 132 }}>
+      <GaugeTrack width={8} color="var(--border-strong)" opacity={1} />
+      <GaugeArc width={8} color="var(--accent)" />
+    </Gauge>
     <figcaption>{label}</figcaption>
   </figure>;
 }

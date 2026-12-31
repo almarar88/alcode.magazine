@@ -1,11 +1,12 @@
-import { Link } from './router';
+import { Link, navigate } from './router';
 import data from '../generated/store.json';
 import { books, collections, newest, byHandle, asset, type Book } from './data';
 import { Cover } from './ui';
 import { Price } from './price';
 import { LogoMark } from './art';
 import { HeroReveal, Magnetic, useArchiveReveal } from './wave2';
-import { useCoverReveal } from './design';
+import { AnimatedContent } from '../vendor/react-bits/AnimatedContent';
+import { ShimmerButton } from '../vendor/magicui/shimmer-button';
 
 type Inside = { src: string; sm: string; md?: string; w: number; h: number; caption: string; handle: string };
 const inside = (data as { inside: Inside[] }).inside;
@@ -19,7 +20,6 @@ const HERO_PLATES = [
 
 /** Publishing-house opening: identity, newest complete cover, real pages from the books. */
 export function HouseHero() {
-  useCoverReveal();
   const lead = newest()[0];
   const plates = HERO_PLATES.map(src => inside.find(i => i.src === src)).filter(Boolean) as Inside[];
   return (
@@ -30,16 +30,18 @@ export function HouseHero() {
           <h1 id="house-hero-h" className="house-title"><HeroReveal>ذاكرة الخليج</HeroReveal><br /><HeroReveal delay={0.08}><span>بين دفّتين</span></HeroReveal></h1>
           <p className="house-lead">{books.length} كتابًا في تاريخ الخليج العربي والظفرة وأبوظبي وأدب الرحلات والشعر. الأغلفة كما طُبعت، والأسعار من المتجر الرسمي.</p>
           <div className="house-cta">
-            <Magnetic><Link to="books/" className="v3-btn">تصفّح كل الكتب</Link></Magnetic>
+            <Magnetic><ShimmerButton onClick={() => navigate('books/')}>تصفّح كل الكتب</ShimmerButton></Magnetic>
             <Magnetic><Link to="collections/" className="v3-btn-ghost">التصنيفات</Link></Magnetic>
             <Magnetic><Link to="shipping/" className="v3-btn-ghost">الشحن 25 د.إ.</Link></Magnetic>
           </div>
         </div>
         {lead && (
           <figure className="house-lead-book">
-            <Link to={`book/${lead.handle}/`} className="house-lead-cover" aria-label={`${lead.title} — أحدث إصدار`}>
-              <Cover b={lead} size="lg" eager morph />
-            </Link>
+            <AnimatedContent className="house-lead-cover">
+              <Link to={`book/${lead.handle}/`} aria-label={`${lead.title} — أحدث إصدار`}>
+                <Cover b={lead} size="lg" eager morph />
+              </Link>
+            </AnimatedContent>
             <figcaption>
               <span className="house-flag">أحدث إصدار</span>
               <Link to={`book/${lead.handle}/`}>{lead.title}</Link>

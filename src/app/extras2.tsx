@@ -6,6 +6,7 @@ import { asset, fmtPrice, permalink, variantOf, related, type Book } from './dat
 import { useCart, useWishlist, MAXQ } from './store';
 import { flyToCart, SHIPPING } from './extras';
 import { QtyFlow } from './price';
+import { AffectPress } from './design';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function BackToTop() {
@@ -57,7 +58,7 @@ export function BuyRow({ b }: { b: Book }) {
   return <>
     <div ref={ref} className="mt-6 flex flex-wrap items-center gap-3">
       <Qty q={q} set={setQ} label={b.title} />
-      <button type="button" className="ink-btn" onClick={go} data-testid="add-qty">{done ? <Check size={18} aria-hidden="true" /> : <ShoppingCart size={18} aria-hidden="true" />}{done ? 'أُضيف إلى السلة' : 'أضف إلى السلة'}<span className="sr-only" aria-live="polite">{done ? `أُضيف ${q} من «${b.title}» إلى السلة` : ''}</span></button>
+      <AffectPress testId="add-qty" label={done ? 'أُضيف إلى السلة' : 'أضف إلى السلة'} onClick={go} />
       <a href={permalink([{ id: v.id, qty: q }])} className="store-btn !px-5 !py-3" rel="noopener" data-testid="buy-now"><Zap size={18} aria-hidden="true" />اشترِ الآن <span className="text-sm font-semibold">(+ شحن 25 د.إ.)</span></a>
     </div>
     <div className={`buy-bar fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--background)] px-3 py-2 ${stick ? 'on' : ''}`} inert={!stick}>

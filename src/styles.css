@@ -13,6 +13,8 @@
 @source "./registry/default/{callout,steps,quote,graph-frame}";
 @source "./components/ui/knob.tsx";
 @source "./components/gauge";
+@source "./vendor/magicui";
+@source "./vendor/react-bits";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @font-face{font-family:'Noto Naskh Arabic';font-weight:400;font-display:swap;src:url(/fonts/NotoNaskh-400.woff2) format('woff2')}
@@ -547,7 +549,8 @@ h1.display::after, h2.sec::after {
   .buy-bar-inner > .min-w-0 { flex: 1 1 auto; min-width: 0; }
   .buy-bar .qty-wrap { display: none; }
 }
-.bnav { background: var(--background); backdrop-filter: none; border-top: 2px solid var(--accent); }
+.bnav.sandy-glass { border-top: 2px solid var(--accent); }
+.mast.sandy-glass, .bnav.sandy-glass, .tier-card.sandy-glass { -webkit-backdrop-filter: blur(15px) saturate(1.3); backdrop-filter: blur(15px) saturate(1.3); }
 #hsearch { border-bottom: 2px solid var(--accent); }
 #minicart .mini-sheet { border-top: 2px solid var(--accent); }
 #hres a { min-width: 0; }
